@@ -1,0 +1,121 @@
+import json
+from copy import deepcopy
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+
+from neuropolar import api, pubmed, store
+from neuropolar.evidence import Evidence, snapshot
+
+
+@pytest.fixture
+def data():
+    return snapshot()[1].model_dump()
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("randomized", 0),
+        ("randomized", False),
+        ("response_pct", -1),
+        ("response_pct", 101),
+        ("response_pct", float("nan")),
+        ("ymrs_change", float("inf")),
+        ("drug", "placebo"),
+    ],
+)
+def test_invalid_arm(data, field, value):
+    data["studies"][0]["arms"][0][field] = value
+    with pytest.raises(ValidationError):
+        Evidence.model_validate(data)
+
+
+def test_reject_wrong_time_and_duplicates(data):
+    study = data["studies"][0]
+    study["day"] = 84
+    with pytest.raises(ValidationError):
+        Evidence.model_validate(data)
+    study["day"] = 21
+    data["studies"].append(deepcopy(study))
+    with pytest.raises(ValidationError):
+        Evidence.model_validate(data)
+
+
+def test_lock_detects_plausible_transcription_error(data, monkeypatch, tmp_path):
+    data["studies"][0]["arms"][0]["randomized"] += 1
+    path = tmp_path / "altered.json"
+    path.write_text(json.dumps(data))
+    monkeypatch.setattr(pubmed, "snapshot", lambda: snapshot(path))
+    with pytest.raises(ValueError, match="changed"):
+        pubmed.check_lock()
+
+
+def test_pubmed_provenance():
+    ev = pubmed.check_lock()[1]
+    for s in ev.studies:
+        item = json.loads(pubmed.LOCK.read_text())["sources"][s.pmid]
+        assert item["url"] == f"https://pubmed.ncbi.nlm.nih.gov/{s.pmid}/"
+        assert len(item["abstract_results_sha256"]) == 64
+        assert s.doi in Path("docs/science/references.md").read_text().lower()
+    assert ev.studies[1].arms[1].response_pct is None
+
+
+def test_retraction_block(data):
+    study = data["studies"][0]
+    ev = Evidence(studies=[study])
+    xml = f"""<PubmedArticleSet><PubmedArticle>
+    <MedlineCitation><PMID>{study["pmid"]}</PMID><ArticleTitle>{study["title"]}</ArticleTitle>
+    <JournalIssue><PubDate><Year>{study["year"]}</Year></PubDate></JournalIssue>
+    <PublicationType>Retracted Publication</PublicationType></MedlineCitation>
+    <ArticleId IdType="doi">{study["doi"]}</ArticleId></PubmedArticle></PubmedArticleSet>"""
+    with pytest.raises(ValueError, match="Retraction"):
+        pubmed.verify(xml.encode(), ev)
+
+
+def test_no_partial_sources():
+    with pytest.raises(ValueError, match="missing"):
+        pubmed.verify(b"<PubmedArticleSet/>", snapshot()[1])
+
+
+def test_layer_drift():
+    digest, ev = snapshot()
+    silver = []
+    gold = []
+    for study in ev.studies:
+        for a in study.arms:
+            silver.append(dict(source_sha256=digest, pmid=study.pmid, day=21, **a.model_dump()))
+    for index, control, diff in [
+        (0, 34.4, 12.4),
+        (1, 34.4, 11.4),
+        (3, 27.4, 25.9),
+        (4, 27.4, None),
+    ]:
+        gold.append(dict(silver[index], placebo_response_pct=control, response_difference_pp=diff))
+    store.verify_layers(digest, ev, silver, gold)
+    with pytest.raises(ValueError, match="Silver"):
+        store.verify_layers(digest, ev, silver + [silver[0]], gold)
+    gold[-1]["response_difference_pp"] = 0
+    with pytest.raises(ValueError, match="Gold"):
+        store.verify_layers(digest, ev, silver, gold)
+
+
+def test_api(monkeypatch):
+    digest, ev = snapshot()
+    client = TestClient(api.app)
+    monkeypatch.setattr(api, "read_snapshot", lambda: (digest, ev, []))
+    assert client.get("/api/health").json()["revision"] == digest
+    assert client.get("/api/evidence").json() == ev.model_dump()
+    assert client.get("/api/contrasts").json()["contrasts"] == []
+    assert client.post("/api/evidence").status_code == 405
+
+
+def test_read_failure_hides_internal_details(monkeypatch):
+    def unavailable():
+        raise ValueError("private details")
+
+    monkeypatch.setattr(api, "read_snapshot", unavailable)
+    response = TestClient(api.app).get("/api/evidence")
+    assert response.status_code == 503 and "private details" not in response.text
