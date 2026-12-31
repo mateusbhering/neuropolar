@@ -94,3 +94,24 @@ test('recover from incomplete records, empty and out-of-scope queries, and block
   await page.getByRole('button',{name:'Copy citation'}).click()
   await expect(page.getByRole('textbox')).toHaveValue(new RegExp(one.pmid))
 })
+
+test('keep safety notes with the cited publication and link the correction', async ({page}) => {
+  await page.route('**/api/evidence', route => route.fulfill({json:{studies:mania}}))
+  await page.route('**/api/search', route => route.fulfill({json:records}))
+  await page.goto('/')
+  await page.getByRole('button', {name:'Evidence', exact:true}).click()
+  await expect(page.locator('.publication')).toHaveCount(6)
+  for (const paper of await page.locator('.publication').all()) {
+    await paper.locator('summary').click()
+    await expect(paper.getByText('Selected safety findings')).toBeVisible()
+    const pubmed = await paper.getByRole('link', {name:/PubMed/}).getAttribute('href')
+    if (pubmed?.includes('22054050')) {
+      await expect(paper.getByRole('link', {name:'2014 correction'})).toHaveAttribute('href',
+        'https://www.psychiatrist.com/PublishingImages/v75n0319.pdf#page=1')
+      await expect(paper.getByText(/randomized safety total/)).toBeVisible()
+    } else {
+      await expect(paper.getByRole('link', {name:'Abstract · Results'})).toHaveAttribute('href', pubmed + '#abstract')
+    }
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})

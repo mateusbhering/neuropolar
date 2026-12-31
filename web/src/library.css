@@ -96,3 +96,6 @@
   .library select { font-size: 13px; padding-left: 9px }
   .library-keywords { padding-inline: 8px; gap: 6px }
 }
+.safety-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px }
+.safety-links a { color: var(--violet); font-size: 14px; text-underline-offset: 3px }
+.safety-links a:hover { color: var(--teal) }

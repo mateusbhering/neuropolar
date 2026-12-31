@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, ChevronDown, Copy, RotateCw, Search } from 'lucide-react'
+import safety from './safety.json'
 import './library.css'
 
 const phases = { mania: 'Acute mania', depression: 'Bipolar depression', maintenance: 'Maintenance' }
@@ -41,6 +42,28 @@ function validResults(data: Results, phase: Filters['phase']) {
   }) && new Set(data.items.map(row => row.pmid)).size === data.total
 }
 
+function SafetyNote({row}: {row: Publication}) {
+  const report = safety[row.pmid as keyof typeof safety]
+  if (!report || report.doi.toLowerCase() !== row.doi.toLowerCase()) return null
+  const trial144 = row.pmid === '22054050'
+  return <>
+    <dt>Selected safety findings</dt>
+    <dd>{report.note}
+      <div className="safety-links">
+        {trial144 ? <>
+          <a href="https://www.psychiatrist.com/PublishingImages/v72n1103.pdf#page=8"
+            target="_blank" rel="noopener noreferrer">Safety text, p. 1459</a>
+          <a href="https://www.psychiatrist.com/PublishingImages/v72n1103.pdf#page=9"
+            target="_blank" rel="noopener noreferrer">Table 7, p. 1460</a>
+          <a href="https://www.psychiatrist.com/PublishingImages/v75n0319.pdf#page=1"
+            target="_blank" rel="noopener noreferrer">2014 correction</a>
+        </> : <a href={'https://pubmed.ncbi.nlm.nih.gov/' + row.pmid + '/#abstract'}
+          target="_blank" rel="noopener noreferrer">Abstract · Results</a>}
+      </div>
+    </dd>
+  </>
+}
+
 function RecordDetails({ row }: { row: Publication }) {
   const [copy, setCopy] = useState<'ready' | 'done' | 'manual'>('ready')
   const citation = row.label + ' (' + row.year + '). ' + row.title +
@@ -72,6 +95,7 @@ function RecordDetails({ row }: { row: Publication }) {
         <dt>Duration</dt><dd>{row.duration}</dd>
         <dt>Outcome</dt><dd>{row.outcome}</dd>
         <dt>Reported result</dt><dd>{row.result}</dd>
+        <SafetyNote row={row}/>
         <dt>Limitations</dt><dd>{row.limitations}</dd>
         <dt>Source location</dt><dd>{row.locator}</dd>
       </dl>
@@ -158,7 +182,7 @@ export function Library() {
 
   return <section className="library">
     <h1 className="lab-title">Evidence library</h1>
-    <p>Browse selected studies by phase. Independent clinical review is pending.</p>
+    <p>Browse selected studies by phase. Safety notes are partial. Independent clinical review is pending.</p>
     <form role="search" aria-label="Evidence library" onSubmit={event => {
       event.preventDefault()
       submit({ ...filters, query: input.trim() })

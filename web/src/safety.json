@@ -1,0 +1,26 @@
+{
+  "15669897": {
+    "doi": "10.4088/jcp.v66n0116",
+    "note": "The authors list somnolence and weight gain with quetiapine, and tremor and insomnia with lithium. The abstract does not give day-21 event rates for each group."
+  },
+  "18835043": {
+    "doi": "10.1016/j.jad.2008.05.014",
+    "note": "Reported events included akathisia with aripiprazole and tremor with lithium. The abstract does not separate week-3 event rates from later follow-up."
+  },
+  "20122369": {
+    "doi": "10.4088/JCP.08m04995gre",
+    "note": "The authors list somnolence, dry mouth and dizziness in the quetiapine groups and nausea in the lithium group. The abstract gives no group-specific frequencies for these events."
+  },
+  "24170180": {
+    "doi": "10.1176/appi.ajp.2013.13070984",
+    "note": "Over six weeks, 6.6% in the lower lurasidone range, 5.9% in the higher range and 6.5% in the placebo group discontinued because of adverse events. These percentages measure discontinuation, not the frequency of all events."
+  },
+  "14628976": {
+    "doi": "10.4088/jcp.v64n0906",
+    "note": "Headache was the most commonly reported adverse event in each group. The abstract gives no percentages for headache. Similar ordering does not establish similar frequency."
+  },
+  "22054050": {
+    "doi": "10.4088/JCP.11m06878",
+    "note": "The randomized safety total in Table 7 conflicts with both the text and the sum of the three group sizes. We excluded those safety figures from calculations. The published correction concerns Figure 2."
+  }
+}

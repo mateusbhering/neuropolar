@@ -35,6 +35,8 @@ test('trace published results through the running local dashboard', async ({page
     await expect(page.getByRole('link', {name:new RegExp(id)}))
       .toHaveAttribute('href', 'https://pubmed.ncbi.nlm.nih.gov/' + id + '/')
   }
+  await expect(page.getByText('Selected safety findings')).toHaveCount(2)
+  await expect(page.getByRole('link', {name:'2014 correction'})).toBeVisible()
   await checkLayout('maintenance')
   await click('Mechanisms')
   for (const name of ['Lamotrigine', 'Lurasidone']) {
