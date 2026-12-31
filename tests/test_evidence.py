@@ -3,7 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
+from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 
 from neuropolar import api, pubmed, store
@@ -102,26 +102,39 @@ def test_layer_drift():
         store.verify_layers(digest, ev, silver, gold)
 
 
-def test_api(monkeypatch):
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
+
+
+@pytest.fixture
+async def client():
+    async with AsyncClient(transport=ASGITransport(app=api.app), base_url="http://test") as web:
+        yield web
+
+
+@pytest.mark.anyio
+async def test_api(monkeypatch, client):
     digest, ev = snapshot()
-    client = TestClient(api.app)
     monkeypatch.setattr(api, "read_snapshot", lambda: (digest, ev, []))
-    assert client.get("/api/health").json()["revision"] == digest
-    assert client.get("/api/evidence").json() == ev.model_dump()
-    assert client.get("/api/contrasts").json()["contrasts"] == []
-    assert client.post("/api/evidence").status_code == 405
+    assert (await client.get("/api/health")).json()["revision"] == digest
+    assert (await client.get("/api/evidence")).json() == ev.model_dump()
+    assert (await client.get("/api/contrasts")).json()["contrasts"] == []
+    assert (await client.post("/api/evidence")).status_code == 405
 
 
-def test_read_failure_hides_internal_details(monkeypatch):
+@pytest.mark.anyio
+async def test_read_failure_hides_internal_details(monkeypatch, client):
     def unavailable():
         raise ValueError("private details")
 
     monkeypatch.setattr(api, "read_snapshot", unavailable)
-    response = TestClient(api.app).get("/api/evidence")
+    response = await client.get("/api/evidence")
     assert response.status_code == 503 and "private details" not in response.text
 
 
-def test_corrupt_postgres_contrast(monkeypatch):
+@pytest.mark.anyio
+async def test_corrupt_postgres_contrast(monkeypatch, client):
     from unittest.mock import MagicMock
 
     _, ev = pubmed.check_lock()
@@ -136,10 +149,10 @@ def test_corrupt_postgres_contrast(monkeypatch):
     contrasts[0]["response_difference_pp"] = 999
     with pytest.raises(ValueError, match="Database"):
         store.read_snapshot()
-    assert TestClient(api.app).get("/api/health").status_code == 503
+    assert (await client.get("/api/health")).status_code == 503
 
 
-def test_swapped_values_fail_even_when_all_tokens_exist(monkeypatch):
+def test_swapped_values_fail_even_when_all_tokens_exist():
     _, ev = pubmed.check_lock()
     a, b = ev.studies[0].arms[:2]
     a.response_pct, b.response_pct = b.response_pct, a.response_pct
@@ -149,10 +162,11 @@ def test_swapped_values_fail_even_when_all_tokens_exist(monkeypatch):
         pubmed.verify(pubmed.CACHE.read_bytes(), ev)
 
 
-def test_lab_uses_separate_corpora(monkeypatch):
+@pytest.mark.anyio
+async def test_lab_uses_separate_corpora(monkeypatch, client):
     digest, ev = pubmed.check_lock()
     monkeypatch.setattr(api, "read_snapshot", lambda: (digest, ev, store.expected_contrasts(ev)))
-    doc = TestClient(api.app).get("/api/lab").json()
+    doc = (await client.get("/api/lab")).json()
     assert doc["lakehouse"] == {
         "revision": digest,
         "bronze": 1,
