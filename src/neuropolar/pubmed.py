@@ -3,9 +3,11 @@
 import argparse
 import json
 import re
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
+from typing import Protocol
 
 import httpx
 from defusedxml import ElementTree
@@ -41,20 +43,32 @@ def fetch(pmids: list[str]) -> bytes:
     return response.content
 
 
-def verify(raw: bytes, evidence: Evidence) -> dict:
+class Publication(Protocol):
+    pmid: str
+    doi: str
+    title: str
+    year: int
+
+
+def abstract_sections(raw: bytes, studies: Sequence[Publication]) -> dict[str, tuple[str, str]]:
+    """Match the complete batch and return structured primary abstract sections."""
+
     records = {}
     for article in ElementTree.fromstring(raw).findall("PubmedArticle"):
         pmid = article.findtext("MedlineCitation/PMID")
         if pmid in records:
             raise ValueError("Duplicate PubMed record")
         records[pmid] = article
-    if set(records) != {s.pmid for s in evidence.studies}:
+    if set(records) != {s.pmid for s in studies}:
         raise ValueError("Unexpected or missing PubMed records")
     results = {}
-    for study in evidence.studies:
+    for study in studies:
         article = records[study.pmid]
         doi = article.findtext(".//ArticleId[@IdType='doi']", default="")
-        title = "".join(article.find(".//ArticleTitle").itertext())
+        title_node = article.find(".//ArticleTitle")
+        if title_node is None:
+            raise ValueError(f"Missing title for {study.pmid}")
+        title = "".join(title_node.itertext())
         if doi.lower() != study.doi.lower() or title != study.title:
             raise ValueError(f"Publication mismatch for {study.pmid}")
         if article.findtext(".//JournalIssue/PubDate/Year") != str(study.year):
@@ -71,7 +85,27 @@ def verify(raw: bytes, evidence: Evidence) -> dict:
             x.get("NlmCategory"): " ".join("".join(x.itertext()).split())
             for x in article.findall("MedlineCitation/Article/Abstract/AbstractText")
         }
-        methods, findings = sections["METHODS"], sections["RESULTS"]
+        if not sections.get("METHODS") or not sections.get("RESULTS"):
+            raise ValueError(f"Missing abstract sections for {study.pmid}")
+        results[study.pmid] = sections["METHODS"], sections["RESULTS"]
+    return results
+
+
+def fingerprints(sections: dict[str, tuple[str, str]]) -> dict:
+    return {
+        pmid: {
+            "url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
+            "abstract_methods_sha256": sha256(methods.encode()).hexdigest(),
+            "abstract_results_sha256": sha256(findings.encode()).hexdigest(),
+        }
+        for pmid, (methods, findings) in sections.items()
+    }
+
+
+def verify(raw: bytes, evidence: Evidence) -> dict:
+    sections = abstract_sections(raw, evidence.studies)
+    for study in evidence.studies:
+        methods, findings = sections[study.pmid]
         if not any(t in methods.lower() for t in ("day 21", "week 3")):
             raise ValueError("Timepoint missing from abstract")
         # A second extraction of day-21 values prevents plausible permutations that token checks miss.
@@ -89,19 +123,14 @@ def verify(raw: bytes, evidence: Evidence) -> dict:
                 raise ValueError(f"Missing percentage for {arm.drug}")
             if arm.ymrs_change is not None and str(arm.ymrs_change) not in findings:
                 raise ValueError(f"Missing change for {arm.drug}")
-        results[study.pmid] = {
-            "url": f"https://pubmed.ncbi.nlm.nih.gov/{study.pmid}/",
-            "abstract_methods_sha256": sha256(methods.encode()).hexdigest(),
-            "abstract_results_sha256": sha256(findings.encode()).hexdigest(),
-        }
-    return results
+    return fingerprints(sections)
 
 
-def checked_sources(digest: str, evidence: Evidence) -> dict:
+def validate_lock(path: Path, digest: str, studies: Sequence[Publication]) -> dict:
     """Validate the lock structure offline. Only ingestion compares abstract contents."""
-    match json.loads(LOCK.read_text()):
+    match json.loads(path.read_text()):
         case {"curated_sha256": str(revision), "sources": dict() as sources}:
-            if revision != digest or set(sources) != {s.pmid for s in evidence.studies}:
+            if revision != digest or set(sources) != {s.pmid for s in studies}:
                 raise ValueError("Snapshot changed. Reconcile against the sources before loading.")
         case _:
             raise ValueError("Expected a source lock with a digest and a PMID mapping")
@@ -118,7 +147,7 @@ def checked_sources(digest: str, evidence: Evidence) -> dict:
 
 def check_lock() -> tuple[str, Evidence]:
     digest, evidence = snapshot()
-    checked_sources(digest, evidence)
+    validate_lock(LOCK, digest, evidence.studies)
     return digest, evidence
 
 
@@ -142,7 +171,7 @@ def main():
         }
         with LOCK.open("x") as f:
             f.write(json.dumps(lock, indent=2) + "\n")
-    if checks != checked_sources(hash_, evidence):
+    if checks != validate_lock(LOCK, hash_, evidence.studies):
         raise ValueError("Source sections changed. Reconcile before use.")
     if not args.cached:
         CACHE.parent.mkdir(exist_ok=True, parents=True)
