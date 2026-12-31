@@ -27,6 +27,11 @@ def main():
             raise RuntimeError("Unexpected comparisons")
         if get("/api/statistics") != json.loads(Path("reports/contrasts.json").read_text()):
             raise RuntimeError("Statistics report differs")
+        if get("/api/registry") != json.loads(Path("data/curated/registry.json").read_text()):
+            raise RuntimeError("Registry snapshot differs")
+        found = web.post("/api/search", json={"query": "NCT00868699"}).raise_for_status().json()
+        if [s["pmid"] for s in found["items"]] != ["24170180"]:
+            raise RuntimeError("Unexpected publication for registry identifier")
         records = web.post("/api/search", json={}).raise_for_status().json()
         if records["items"] != library(ev).model_dump()["studies"]:
             raise RuntimeError("Phase library differs")

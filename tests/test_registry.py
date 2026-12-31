@@ -104,9 +104,11 @@ def test_exact_queries_and_failure():
         assert "ReferenceType" in req.url.params["fields"]
         return httpx.Response(429)
 
-    with httpx.Client(transport=httpx.MockTransport(reply)) as client:
-        with pytest.raises(httpx.HTTPStatusError):
-            registry.fetch(client, {"15669897"})
+    with (
+        httpx.Client(transport=httpx.MockTransport(reply)) as client,
+        pytest.raises(httpx.HTTPStatusError),
+    ):
+        registry.fetch(client, {"15669897"})
 
 
 def test_group_join_uses_identifiers():
@@ -168,3 +170,18 @@ def test_pinned_identity_and_coverage(tmp_path, monkeypatch):
     monkeypatch.setattr(registry, "SOURCE", copy)
     with pytest.raises(ValueError, match="snapshot changed"):
         registry.pinned({"15669897"})
+
+
+def test_search_by_registry_identifier():
+    from neuropolar.search import Search, search
+
+    data = phases.library(pubmed.check_lock()[1])
+    for query, expected in {
+        "NCT00868699": ["24170180"],
+        "https://clinicaltrials.gov/study/NCT00314184": ["22054050"],
+        "nct00095511": ["18835043"],
+        "NCT0009551": [],
+        "NCT00000000": [],
+    }.items():
+        assert [s.pmid for s in search(Search(query=query), data).items] == expected
+    assert not search(Search(query="NCT00868699", phase="mania"), data).items

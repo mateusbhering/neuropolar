@@ -141,3 +141,21 @@ def test_new_notice_blocks_mania_ingestion_even_if_results_are_unchanged(kind):
     </MedlineCitation></PubmedArticle></PubmedArticleSet>""".encode()
     with pytest.raises(ValueError, match="notices changed"):
         pubmed.fingerprints({"15669897": ("methods", "results")}, raw)
+
+
+@pytest.mark.anyio
+async def test_registry_drift_does_not_leak_or_break_article_lookup(monkeypatch, tmp_path):
+    from neuropolar import registry
+
+    revision, evidence = pubmed.check_lock()
+    monkeypatch.setattr(
+        api, "read_snapshot", lambda: (revision, evidence, store.expected_contrasts(evidence))
+    )
+    async with AsyncClient(transport=ASGITransport(app=api.app), base_url="http://test") as web:
+        response = await web.get("/api/registry")
+        assert response.json() == json.loads(registry.SOURCE.read_text())
+        monkeypatch.setattr(registry, "LOCK", tmp_path / "missing")
+        assert (await web.get("/api/registry")).status_code == 503
+        assert (await web.post("/api/search", json={"query": "NCT00868699"})).status_code == 503
+        assert (await web.post("/api/search", json={"query": "24170180"})).json()["total"] == 1
+        assert (await web.get("/api/statistics")).status_code == 200

@@ -8,6 +8,7 @@ import psycopg
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
+from . import registry
 from .evidence import Evidence
 from .phases import library
 from .search import Results, Search, search
@@ -17,7 +18,7 @@ from .store import read_snapshot
 app = FastAPI(
     title="NeuroPolar",
     version="0.1.0",
-    description="Abstract-only research pilot. Human review pending.",
+    description="Selected publications and registry records. Human review pending.",
 )
 
 
@@ -63,13 +64,21 @@ def statistics(data: Snapshot):
     return describe(data[0], data[1])
 
 
+@app.get("/api/registry")
+def registrations(data: Snapshot) -> registry.Snapshot:
+    try:
+        return registry.pinned({s.pmid for s in library(data[1]).studies})
+    except (ValueError, OSError) as exc:
+        raise HTTPException(503, "Registry verification failed.") from exc
+
+
 @app.post("/api/search")
 def lookup(request: Search, data: Snapshot) -> Results:
     try:
         records = library(data[1])
+        return search(request, records)
     except (ValueError, OSError) as exc:
         raise HTTPException(503, "Library verification failed. Check the source files.") from exc
-    return search(request, records)
 
 
 @app.get("/api/lab")

@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from . import registry
 from .evidence import Record
 from .phases import Entry, Library, Phase
 
@@ -26,6 +27,7 @@ ADVICE = re.compile(
     r"\b(dosage|dose[s]?|dosing|prescri\w*|how much|should i|can i take|for me|my (?:medication|symptoms)|"
     r"devo|posso tomar|pra mim|para mim|quantos? mg|posologia|melhor remedio)\b|\d\s*mg\b"
 )
+NCT = re.compile(r"(?:https?://clinicaltrials\.gov/study/)?(nct[0-9]{8})/?")
 PMID = re.compile(r"(?:pmid\s*:?\s*|https?://pubmed\.ncbi\.nlm\.nih\.gov/)?(\d{5,9})/?")
 DOI = re.compile(r"(?:doi\s*:?\s*|https?://(?:dx\.)?doi\.org/)?(10\.\d{4,9}/\S+)")
 ALIASES = {
@@ -141,5 +143,9 @@ def search(request: Search, data: Library) -> Results:
     selected = [s for s in data.studies if request.phase == "all" or s.phase == request.phase]
     if not query:
         return Results(items=selected, total=len(selected), status="browse")
-    matches = rank(selected, query)
+    if match := NCT.fullmatch(query):
+        links = registry.pinned({s.pmid for s in data.studies}).publications
+        matches = [s for s in selected if links[s.pmid].nct == match[1].upper()]
+    else:
+        matches = rank(selected, query)
     return Results(items=matches, total=len(matches), status="matched" if matches else "no_match")
