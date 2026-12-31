@@ -6,6 +6,7 @@ from pathlib import Path
 
 import httpx
 
+from neuropolar.phases import library
 from neuropolar.pubmed import check_lock
 from neuropolar.store import expected_contrasts
 
@@ -24,6 +25,18 @@ def main():
             raise RuntimeError("Wrong trial data")
         if get("/api/contrasts")["contrasts"] != expected_contrasts(ev):
             raise RuntimeError("Unexpected comparisons")
+        if get("/api/statistics") != json.loads(Path("reports/contrasts.json").read_text()):
+            raise RuntimeError("Statistics report differs")
+        records = web.post("/api/search", json={}).raise_for_status().json()
+        if records["items"] != library(ev).model_dump()["studies"]:
+            raise RuntimeError("Phase library differs")
+        result = (
+            web.post("/api/search", json={"query": "lithium", "phase": "maintenance"})
+            .raise_for_status()
+            .json()
+        )
+        if {s["pmid"] for s in result["items"]} != {"14628976", "22054050"}:
+            raise RuntimeError("Unexpected maintenance studies")
         if get("/api/lab")["screening"] != json.loads(Path("reports/screening.json").read_text()):
             raise RuntimeError("Screening report differs")
     print(f"Dashboard, trial snapshot, comparisons and report verified at {base}")

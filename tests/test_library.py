@@ -1,0 +1,110 @@
+"""Integration contract for a phase-specific library with no invented evidence."""
+
+import json
+from pathlib import Path
+
+import pytest
+from httpx import ASGITransport, AsyncClient
+from pydantic import ValidationError
+
+from neuropolar import api, phases, pubmed, store
+from neuropolar.search import Search, search
+
+
+@pytest.fixture
+def data():
+    return phases.library(pubmed.check_lock()[1])
+
+
+@pytest.mark.parametrize(
+    ("query", "pmids"),
+    [
+        ("PMID: 20122369", {"20122369"}),
+        ("https://pubmed.ncbi.nlm.nih.gov/18835043/", {"18835043"}),
+        ("https://doi.org/10.4088/jcp.11M06878", {"22054050"}),
+        ("Young", {"20122369"}),
+        ("lítio e quetiapina", {"20122369", "15669897", "22054050"}),
+        ("MADRS", {"20122369", "24170180"}),
+        ("maintenance lithium", {"14628976", "22054050"}),
+        ("mania", {"15669897", "18835043"}),
+        ("NCT00314184", {"22054050"}),
+        ("bipolar II", {"20122369"}),
+        ("depressão bipolar", {"20122369", "24170180"}),
+        ("aripiprazole vs quetiapine", set()),
+        ("nonexistent lithium", set()),
+        ("10.4088/wrong", set()),
+    ],
+)
+def test_results(data, query, pmids):
+    r = search(Search(query=query), data)
+    assert r.status == ("matched" if pmids else "no_match")
+    assert r.total == len(pmids)
+    assert {s.pmid for s in r.items} == pmids
+
+
+@pytest.mark.parametrize(
+    "query", ["what dose of lithium", "devo tomar lítio?", "500mg", "Should I switch?"]
+)
+def test_no_advice(data, query):
+    r = search(Search(query=query), data)
+    assert r.status == "out_of_scope" and not r.items
+
+
+def test_preserve_unknowns_and_phase_boundaries(data):
+    assert len(data.studies) == 6
+    study = next(s for s in data.studies if s.pmid == "15669897")
+    assert "Lithium not reported" in study.result
+    assert "Placebo -6.7" in study.result
+    assert "correction" in next(s for s in data.studies if s.pmid == "22054050").limitations
+    assert not search(Search(query="18835043", phase="depression"), data).items
+    with pytest.raises(ValidationError, match="Duplicate pmid"):
+        phases.Library(studies=[study, study.model_copy(update={"doi": "10.1111/other"})])
+    with pytest.raises(ValidationError, match="Duplicate doi"):
+        phases.Library(studies=[study, study.model_copy(update={"pmid": "99999"})])
+
+
+def test_phase_record_and_notices():
+    digest, records = phases.phase_snapshot()
+    locked = pubmed.validate_lock(phases.LOCK, digest, records.studies)
+    assert locked["22054050"]["notices"][0]["type"] == "ErratumIn"
+    assert {s.pmid for s in records.studies} == set(locked)
+    for s in records.studies:
+        assert s.pmid in Path("docs/science/phases.md").read_text()
+
+
+def test_check_abstract_changes():
+    if not phases.CACHE.exists():
+        pytest.skip("Run make ingest to populate the source cache")
+    raw = phases.CACHE.read_bytes()
+    digest, records = phases.phase_snapshot()
+    assert phases.verify(raw, records) == pubmed.validate_lock(phases.LOCK, digest, records.studies)
+    records.studies[0].result = "Mean change −987.6 points"
+    with pytest.raises(ValueError, match="absent"):
+        phases.verify(raw, records)
+
+
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
+
+
+@pytest.mark.anyio
+async def test_integrated_routes(monkeypatch, tmp_path):
+    revision, evidence = pubmed.check_lock()
+    monkeypatch.setattr(
+        api, "read_snapshot", lambda: (revision, evidence, store.expected_contrasts(evidence))
+    )
+    async with AsyncClient(transport=ASGITransport(app=api.app), base_url="http://test") as web:
+        r = await web.post("/api/search", json={"phase": "maintenance"})
+        assert r.status_code == 200 and r.json()["total"] == 2
+        assert r.json()["status"] == "browse"
+        for payload in ({"query": "X" * 251}, {"phase": "mix"}, {"age": 22}):
+            assert (await web.post("/api/search", json=payload)).status_code == 422
+        stats = (await web.get("/api/statistics")).json()
+        assert stats == json.loads(Path("reports/contrasts.json").read_text())
+        # A corrupt phase file must never leak into results or disable the locked mania pilot.
+        broken = tmp_path / "bad.json"
+        broken.write_bytes(phases.SOURCE.read_bytes() + b" ")
+        monkeypatch.setattr(phases, "SOURCE", broken)
+        assert (await web.post("/api/search", json={})).status_code == 503
+        assert (await web.get("/api/evidence")).status_code == 200
