@@ -1,5 +1,6 @@
 """Local, read-only evidence API with an optional built dashboard."""
 
+import json
 from pathlib import Path
 from typing import Annotated
 
@@ -51,6 +52,24 @@ def contrasts(data: Snapshot):
         "measure": "Within-study response difference vs placebo in percentage points",
         "limitations": "Rounded percentages, unknown analyzed denominators. No pooling or confidence intervals.",
         "contrasts": data[2],
+    }
+
+
+@app.get("/api/lab")
+def lab(data: Snapshot):
+    try:
+        screening = json.loads(Path("reports/screening.json").read_text())
+    except (OSError, ValueError) as exc:
+        raise HTTPException(503, "Screening report unavailable") from exc
+    return {
+        "screening": screening,
+        "lakehouse": {
+            "revision": data[0],
+            "bronze": 1,
+            "silver": sum(len(s.arms) for s in data[1].studies),
+            "gold": len(data[2]),
+            "missing": sum(row["response_difference_pp"] is None for row in data[2]),
+        },
     }
 
 

@@ -147,3 +147,23 @@ def test_swapped_values_fail_even_when_all_tokens_exist(monkeypatch):
         pytest.skip("Live source check requires a PubMed cache")
     with pytest.raises(ValueError, match="Arm-specific"):
         pubmed.verify(pubmed.CACHE.read_bytes(), ev)
+
+
+def test_lab_uses_separate_corpora(monkeypatch):
+    digest, ev = pubmed.check_lock()
+    monkeypatch.setattr(api, "read_snapshot", lambda: (digest, ev, store.expected_contrasts(ev)))
+    doc = TestClient(api.app).get("/api/lab").json()
+    assert doc["lakehouse"] == {
+        "revision": digest,
+        "bronze": 1,
+        "silver": 6,
+        "gold": 4,
+        "missing": 1,
+    }
+    r = doc["screening"]
+    assert r["panel"] == len(Path("data/curated/screening_pmids.txt").read_text().splitlines())
+    assert (
+        r["panel"]
+        == r["train"]["n"] + r["test"]["n"] + r["duplicate_reports_removed"] + r["omitted"]
+    )
+    assert r["model_top_fifth"]["hits"] + r["model_top_fifth"]["missed"] == r["test"]["tagged"]

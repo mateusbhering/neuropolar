@@ -26,3 +26,4 @@ data/raw/
 data/curated/screening*
 src/**/__pycache__/
 src/**/*.pyc
+!reports/screening.json
