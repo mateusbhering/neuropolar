@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, ChevronDown, Copy, RotateCw, Search } from 'lucide-react'
 import { RegistryNote, RegistryProvider } from './Registry'
+import { Research } from './Research'
 import safety from './safety.json'
 import './library.css'
 
@@ -148,6 +149,7 @@ function PublicationList({ results, reset }: {
 
 const defaults: Filters = { query: '', phase: 'all' }
 export function Library() {
+  const [assistant, setAssistant] = useState(false)
   const [input, setInput] = useState('')
   const [filters, setFilters] = useState(defaults)
   const [results, setResults] = useState<Results>()
@@ -183,7 +185,18 @@ export function Library() {
   }
 
   return <section className="library">
-    <h1 className="lab-title">Evidence library</h1>
+    <div className="library-title">
+      <h1 className="lab-title">Evidence library</h1>
+      <div className="switch" role="group" aria-label="Evidence tools">
+        <button aria-pressed={!assistant} onClick={()=>setAssistant(false)}>Studies</button>
+        <button aria-pressed={assistant} onClick={()=>setAssistant(true)}>Research assistant</button>
+      </div>
+    </div>
+    {assistant ? <Research browse={pmid=>{
+      setInput(pmid)
+      submit({query:pmid, phase:'all'})
+      setAssistant(false)
+    }}/> : <>
     <p>Browse selected studies by phase. Safety notes are partial. Independent clinical review is pending.</p>
     <form role="search" aria-label="Evidence library" onSubmit={event => {
       event.preventDefault()
@@ -216,5 +229,6 @@ export function Library() {
       ? <PublicationList results={results} reset={reset}/>
       : <p role="status">Searching the library…</p>}
     </RegistryProvider>
+    </>}
   </section>
 }

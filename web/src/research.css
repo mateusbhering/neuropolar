@@ -1,0 +1,43 @@
+.library-title { display:flex; justify-content:space-between; gap:12px; align-items:center; margin:32px 0 12px }
+.library-title .lab-title { margin:0 }
+.research form button:disabled { background:var(--line); color:var(--subtle); cursor:default }
+.research-prompts { margin:32px 0 }
+.research-prompts h2 { font-size:20px; font-weight:650; margin-bottom:10px }
+.research-prompts button { display:flex; align-items:center; text-align:left; gap:14px; padding:16px 0; width:100%; border-top:1px solid var(--line) }
+.research-prompts svg { flex:none; color:var(--blue) }
+.finding { display:grid; grid-template-columns:1.25fr 1fr; gap:clamp(24px,4vw,64px); border-top:1px solid var(--line); padding:24px 0; margin-top:16px }
+.finding-context { font-size:14px; font-weight:650; color:var(--teal) }
+.finding h3 { font-size:24px; margin:4px 0; font-weight:650; letter-spacing:-.03em }
+.finding p { max-width:68ch; font-size:14px }
+.finding .finding-result { color:var(--ink); font-size:18px; margin:16px 0 }
+.finding aside { background:var(--paper); border-radius:10px; padding:20px; align-self:start; min-width:0; font-size:13px }
+.finding aside .source-link { display:inline-flex; min-height:24px; margin-bottom:8px; white-space:normal }
+.finding a, .finding-gap a { color:var(--violet) }
+.finding a:hover, .finding-gap a:hover { color:var(--teal) }
+.finding blockquote { margin:12px 0 16px; border-left:2px solid var(--teal); padding-left:14px; font-size:16px }
+.finding details { margin-top:16px; color:var(--subtle) }
+.finding details p { margin:8px 0; font-size:13px }
+.finding summary { cursor:pointer; width:fit-content }
+.finding code { font:12px var(--mono) }
+.finding-tools { display:flex; flex-wrap:wrap; gap:0 24px; margin-top:12px }
+.finding-tools button { display:flex; align-items:center; gap:6px; min-height:42px; font-size:14px; color:var(--blue) }
+.finding-tools button:hover { color:var(--teal) }
+.finding [role=status] { font-size:14px; color:var(--teal) }
+.finding textarea { display:block; margin-top:8px; width:100%; background:var(--paper); border:1px solid var(--line); color:var(--ink); padding:10px; font:inherit }
+.finding-gap { margin-top:16px }
+@media (max-width:850px) {
+  .library-title { flex-direction:column; align-items:flex-start }
+  .finding { grid-template-columns:minmax(0,1fr); gap:14px }
+  .finding aside { padding:16px }
+  .finding .finding-result { font-size:16px }
+}
+
+.research .library-keywords textarea {
+  field-sizing:content; resize:none; min-width:0; width:100%; max-height:10em;
+  border:0; outline:0; color:var(--ink); background:transparent;
+  padding:12px 0; font:inherit; font-size:16px
+}
+.research .library-keywords textarea::placeholder { color:var(--subtle); opacity:1 }
+@media (max-width:700px) {
+  .research .library-keywords textarea { min-height:4.7em }
+}

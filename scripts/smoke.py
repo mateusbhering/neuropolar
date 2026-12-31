@@ -32,6 +32,22 @@ def main():
         found = web.post("/api/search", json={"query": "NCT00868699"}).raise_for_status().json()
         if [s["pmid"] for s in found["items"]] != ["24170180"]:
             raise RuntimeError("Unexpected publication for registry identifier")
+        answer = (
+            web.post("/api/ask", json={"question": "What response rates did Keck report?"})
+            .raise_for_status()
+            .json()
+        )
+        [finding] = answer["findings"]
+        source = json.loads(Path("data/curated/passages.json").read_text())["18835043"]
+        if finding["pmid"] != "18835043" or finding["excerpt"] != source["excerpts"]["response"]:
+            raise RuntimeError("Unexpected trial citation")
+        refusal = (
+            web.post("/api/ask", json={"question": "Should I take lithium?"})
+            .raise_for_status()
+            .json()
+        )
+        if refusal["status"] != "out_of_scope" or refusal["findings"]:
+            raise RuntimeError("Unexpected personal advice response")
         records = web.post("/api/search", json={}).raise_for_status().json()
         if records["items"] != library(ev).model_dump()["studies"]:
             raise RuntimeError("Phase library differs")

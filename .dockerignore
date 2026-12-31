@@ -10,6 +10,7 @@
 !data/curated/source-lock.json
 !data/curated/phases.json
 !data/curated/phases-lock.json
+!data/curated/research-evaluation.json
 !data/curated/passages.json
 !data/curated/passages-lock.json
 !data/curated/registry.json
