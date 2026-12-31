@@ -71,3 +71,27 @@ test('mechanism claims cite the bibliography and distinguish lab results from cl
   await page.getByRole('button', {name:'Trial explorer'}).click()
   await expect(page.getByRole('table')).toBeVisible()
 })
+
+test('lab separates trial data from screening and recovers from inconsistent reports', async ({page}, info) => {
+  const screening = JSON.parse(readFileSync('../reports/screening.json', 'utf8'))
+  const lakehouse = {revision: 'test-revision', bronze: 1, silver: 6, gold: 4, missing: 1}
+  await page.route('**/api/evidence', route => route.fulfill({status: 503}))
+  let initial = true
+  await page.route('**/api/lab', route => {
+    const report = initial ? {...screening, panel: 0} : screening
+    initial = false
+    return route.fulfill({json: {lakehouse, screening: report}})
+  })
+  await page.goto('/')
+  await page.getByRole('button', {name:'Lab', exact:true}).click()
+  await expect(page.getByRole('alert')).toContainText('complete lab report')
+  await page.getByRole('button', {name:'Retry'}).click()
+  await expect(page.getByText('6 trial arms')).toBeVisible()
+  await expect(page.getByText('0.597')).toBeVisible()
+  await expect(page.getByText('85.7%')).toBeVisible()
+  await expect(page.getByText(/find 24 of 28 tagged records and miss 4/)).toBeVisible()
+  await page.getByText('Record selection and data versions').click()
+  await expect(page.getByText('test-revision')).toBeVisible()
+  await page.screenshot({path: info.outputPath('lab.png'), fullPage:true})
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})

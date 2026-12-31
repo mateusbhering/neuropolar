@@ -4,6 +4,7 @@ import { ArrowUpRight, ChevronDown, CircleAlert, Moon, RotateCw, Sun } from 'luc
 import '@fontsource-variable/manrope/index.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import './styles.css'
+import { Lab } from './Lab'
 import { Mechanisms } from './Mechanisms'
 import { Fibers } from './Fibers'
 import { readEvidence, type Study } from './evidence'
@@ -125,7 +126,7 @@ function Methods() {
   </section>
 }
 
-const sections = ['Trial explorer', 'Mechanisms', 'Sources', 'Methods'] as const
+const sections = ['Trial explorer', 'Mechanisms', 'Sources', 'Methods', 'Lab'] as const
 
 function App() {
   const [section, setSection] = useState<typeof sections[number]>(sections[0])
@@ -159,6 +160,7 @@ function App() {
       </div>
     </header>
     <main className="page">
+      {section === 'Lab' ? <><h1 className="lab-title">Data &amp; model lab</h1><Lab/></> : <>
       <div className="cover">
         <div>
           <p className="kicker">Bipolar I disorder</p>
@@ -170,9 +172,10 @@ function App() {
         <Fibers/>
       </div>
       <div className="notice"><CircleAlert size={16} aria-hidden/>Research preview. Independent clinical review is pending.</div>
+      </>}
       {section === 'Methods' && <Methods/>}
       {section === 'Mechanisms' && <Mechanisms/>}
-      <div hidden={section === 'Methods' || section === 'Mechanisms'}>
+      <div hidden={section !== 'Trial explorer' && section !== 'Sources'}>
       {error || studies?.length === 0
         ? <section role="alert" className="empty">
           <p>{error || 'No trials are available. Check the evidence dataset and reload.'}</p>
