@@ -1,0 +1,59 @@
+"""Local, read-only evidence API with an optional built dashboard."""
+
+from pathlib import Path
+from typing import Annotated
+
+import psycopg
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
+
+from .evidence import Evidence
+from .store import read_snapshot
+
+app = FastAPI(
+    title="NeuroPolar",
+    version="0.1.0",
+    description="Abstract-only research pilot. Human review pending.",
+)
+
+
+def database():
+    try:
+        return read_snapshot()
+    except (psycopg.Error, ValueError, OSError, KeyError) as exc:
+        raise HTTPException(
+            503, "Evidence unavailable. Check the local database and snapshot."
+        ) from exc
+
+
+Snapshot = Annotated[tuple[str, Evidence, list[dict]], Depends(database)]
+
+
+@app.get("/api/health")
+def health(data: Snapshot):
+    return {
+        "status": "ok",
+        "revision": data[0],
+        "studies": len(data[1].studies),
+        "human_review": "pending",
+    }
+
+
+@app.get("/api/evidence")
+def evidence(data: Snapshot) -> Evidence:
+    return data[1]
+
+
+@app.get("/api/contrasts")
+def contrasts(data: Snapshot):
+    return {
+        "revision": data[0],
+        "measure": "Within-study response difference vs placebo in percentage points",
+        "limitations": "Rounded percentages, unknown analyzed denominators. No pooling or confidence intervals.",
+        "contrasts": data[2],
+    }
+
+
+bundle = Path("web/dist")
+if (bundle / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=bundle, html=True), name="dashboard")
