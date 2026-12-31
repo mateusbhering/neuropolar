@@ -41,3 +41,33 @@ test('reject malformed data and allow retry after network errors and empty resul
   }
   await expect(page.getByRole('table')).toBeVisible()
 })
+
+test('mechanism claims cite the bibliography and distinguish lab results from clinical evidence', async ({page}, info) => {
+  const references = readFileSync('../docs/science/references.md', 'utf8')
+  await page.route('**/api/evidence', route => route.fulfill({json: data}))
+  await page.goto('/')
+  await page.getByRole('button', {name:'Mechanisms'}).click()
+  await expect(page.getByText(/mood-stabilizing mechanism as unknown/)).toBeVisible()
+  await expect(page.getByRole('heading', {name:'Cultured neurons'})).toBeVisible()
+  await expect(page.getByText(/cannot by itself predict/)).toBeVisible()
+  await page.screenshot({path: info.outputPath('mechanisms.png'), fullPage:true})
+  const urls = new Set<string>()
+  for (const name of ['Lithium', 'Aripiprazole', 'Quetiapine']) {
+    await page.getByRole('button', {name, exact:true}).click()
+    await expect(page.getByRole('heading', {name:'Human trial'})).toBeVisible()
+    if (name !== 'Lithium') {
+      await expect(page.getByText(/therapeutic mechanism remains uncertain/)).toBeVisible()
+      await expect(page.getByRole('heading', {name:'Cultured neurons'})).toHaveCount(0)
+    }
+    const links = await page.locator('.mechanisms p + a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')!))
+    expect(links.length).toEqual(name === 'Lithium' ? 5 : 3)
+    for (const link of links) {
+      expect(references).toContain('(' + link + ')')
+      urls.add(link)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+  expect(urls.size).toBe(7)
+  await page.getByRole('button', {name:'Trial explorer'}).click()
+  await expect(page.getByRole('table')).toBeVisible()
+})

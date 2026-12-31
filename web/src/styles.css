@@ -155,3 +155,19 @@ footer { padding: 22px 0 36px; font-size: 13px; color: var(--subtle) }
   .source-head { gap: 4px }
   .trials button { padding-inline: 5px }
 }
+.mechanism-filter { flex-direction: row }
+.mechanisms { grid-template-columns: 1.8fr 1fr }
+.mechanisms > div { padding: var(--inset) }
+.mechanisms section { border-top: 1px solid var(--line); margin-top: 17px }
+.mechanisms h3 { display: flex; gap: 9px; align-items: center; margin-bottom: 7px }
+.mechanisms h3 svg { color: var(--teal); width: 18px; height: 18px }
+.mechanisms p { color: var(--subtle); max-width: 70ch }
+.mechanisms aside > p { margin-top: 16px }
+.mechanisms .source-link { width: fit-content; margin-top: 5px }
+@media (max-width: 740px) {
+  .top { flex-wrap: wrap; padding-top: 13px; gap: 5px }
+  nav { order: 3; width: 100%; gap: 0; justify-content: space-between }
+  nav button { font-size: clamp(11px, 3.5vw, 14px); height: 48px }
+  .mechanisms > div { padding: 19px 16px }
+  .mechanism-filter .trials { width: 100% }
+}
