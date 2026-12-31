@@ -54,3 +54,9 @@ FROM workspace.default.neuropolar_gold_vs_placebo GROUP BY source_sha256
 ```
 
 **Run one writer at a time.** Each run overwrites the three current snapshots in sequence. An unchanged input produces the same logical rows but can create new Delta versions. The three writes are separate transactions. If a run stops partway, withhold results and rerun from the same input. Compare hashes before consuming results. This driver-side approach is for small, curated files. Move bulk inputs to a Unity Catalog volume and use distributed reads before scaling the corpus.
+
+### Optional staging via the CLI
+
+Run `.venv/bin/python scripts/stage_workspace.py --profile neuropolar` after authenticating with the [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/install). The script checks the local lock, creates a content-addressed directory in the authenticated user's workspace home and verifies files by exporting them again. It uploads only the four inputs above. It never replaces an existing file or triggers a compute run. The notebook is stored in source format as `databricks/build_evidence`, without its Python extension. In the widget, use the folder containing the three subdirectories, prefixed with `/Workspace/Users/<user>/`.
+
+The API consumes local Delta output via `python -m neuropolar.store`. The loader checks bronze bytes, arm data and contrasts, then inserts the curated document and verified comparisons into the local PostgreSQL database as a single revision. It does not read cloud tables. The Lab tab reports the dimensions of that reconciled snapshot.
