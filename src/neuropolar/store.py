@@ -19,7 +19,7 @@ def connect():
         )
     env.update(os.environ)
     return psycopg.connect(
-        host="127.0.0.1",
+        host=env.get("NEUROPOLAR_DB_HOST", "127.0.0.1"),
         port=int(env.get("NEUROPOLAR_DB_PORT", 55437)),
         dbname="neuropolar",
         user="neuropolar",
