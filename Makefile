@@ -1,5 +1,5 @@
 PY = .venv/bin/python
-.PHONY: setup db ingest registry lake load app demo check test ui-test stop screening
+.PHONY: setup db ingest registry lake load app demo check test ui-test stop screening evaluate
 
 setup:
 	uv sync --locked --extra spark
@@ -45,3 +45,6 @@ stop:
 
 screening: setup
 	$(PY) -m neuropolar.screening
+
+evaluate: setup
+	$(PY) -m neuropolar.evaluation
