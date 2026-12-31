@@ -4,6 +4,7 @@ import { ArrowUpRight, ChevronDown, CircleAlert, Moon, RotateCw, Sun } from 'luc
 import '@fontsource-variable/manrope/index.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import './styles.css'
+import { TrialContrasts } from './TrialContrasts'
 import { Library } from './Library'
 import { Lab } from './Lab'
 import { Mechanisms } from './Mechanisms'
@@ -62,6 +63,7 @@ function ResponseChart({ study, drug }: { study: Study, drug: string }) {
           })}</tbody>
         </table>}
     </figure>
+    <TrialContrasts study={study}/>
     <div className="caption">
       <p>n is the number randomized to each arm. The number analyzed may differ.</p>
       <p>Abstract estimates only. Confidence intervals are unavailable here. Missing values are never treated as zero.</p>

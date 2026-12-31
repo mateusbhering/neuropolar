@@ -7,6 +7,7 @@ export type Arm = {
 
 export type Study = {
   pmid: string
+  doi: string
   title: string
   label: string
   year: number
@@ -30,6 +31,7 @@ function isStudy(value: unknown): value is Study {
   if (!value || typeof value !== 'object') return false
   const study = value as Study
   return typeof study.pmid === 'string' && /^\d+$/.test(study.pmid)
+    && typeof study.doi === 'string' && /^10\.\d{4,9}\/\S+$/.test(study.doi)
     && [study.title, study.label, study.population, study.notes, study.outcome].every(text => typeof text === 'string')
     && Number.isInteger(study.day) && study.day > 0 && Number.isInteger(study.year)
     && Array.isArray(study.arms) && study.arms.length > 0 && study.arms.every(isArm)
