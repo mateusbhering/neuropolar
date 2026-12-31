@@ -50,11 +50,13 @@ function align(rows: Contrast[], study: Study): Contrast[] {
   })
 }
 
-function signed(value: Value) {
-  return value === null ? 'No data' : (value > 0 ? '+' : '') + value.toFixed(1)
+function signed(value: Value, missing: string) {
+  return value === null ? missing : (value > 0 ? '+' : '') + value.toFixed(1)
 }
 
 function Comparisons({study}: {study: Study}) {
+  const { lang, t } = useLang()
+  const pt = lang === 'pt'
   const [rows, setRows] = useState<Contrast[]>()
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -74,27 +76,31 @@ function Comparisons({study}: {study: Study}) {
   }, [study, attempt])
 
   if (failed) return <div role="alert">
-    Unable to verify comparisons for this trial.
-    <button onClick={() => {setFailed(false); setAttempt(a => a + 1)}}><RotateCw size={14} aria-hidden/>Retry</button>
+    {pt ? 'Não foi possível verificar as comparações deste ensaio.' : 'Unable to verify comparisons for this trial.'}
+    <button onClick={() => {setFailed(false); setAttempt(a => a + 1)}}><RotateCw size={14} aria-hidden/>{t('retry')}</button>
   </div>
-  if (!rows) return <p role="status">Checking comparisons…</p>
+  if (!rows) return <p role="status">{pt ? 'Verificando comparações…' : 'Checking comparisons…'}</p>
   return <>
-    <table aria-label={'Placebo comparisons for ' + study.label}>
+    <table aria-label={(pt ? 'Comparações com placebo para ' : 'Placebo comparisons for ') + study.label}>
       <thead><tr>
-        <th scope="col">Day {study.day}</th>
+        <th scope="col">{pt ? `Dia ${study.day}` : `Day ${study.day}`}</th>
         {rows.map(row => <th key={row.drug} scope="col">{row.drug}</th>)}
       </tr></thead>
       <tbody>
-        <tr><th scope="row">Response <small>percentage points</small></th>
-          {rows.map(row => <td key={row.drug}>{signed(row.response_difference_pp)}</td>)}</tr>
-        <tr><th scope="row">YMRS change <small>points</small></th>
-          {rows.map(row => <td key={row.drug}>{signed(row.ymrs_difference_points)}</td>)}</tr>
-        <tr><th scope="row">Response ratio</th>
-          {rows.map(row => <td key={row.drug}>{row.response_ratio?.toFixed(3) ?? 'No data'}</td>)}</tr>
+        <tr><th scope="row">{t('measure_response')} <small>{pt ? 'pontos percentuais' : 'percentage points'}</small></th>
+          {rows.map(row => <td key={row.drug}>{signed(row.response_difference_pp, t('no_data'))}</td>)}</tr>
+        <tr><th scope="row">{t('measure_ymrs')} <small>{pt ? 'pontos' : 'points'}</small></th>
+          {rows.map(row => <td key={row.drug}>{signed(row.ymrs_difference_points, t('no_data'))}</td>)}</tr>
+        <tr><th scope="row">{pt ? 'Razão de resposta' : 'Response ratio'}</th>
+          {rows.map(row => <td key={row.drug}>{row.response_ratio?.toFixed(3) ?? t('no_data')}</td>)}</tr>
       </tbody>
     </table>
-    <p>Differences subtract placebo from each active arm. Negative YMRS differences indicate a larger drop in score.</p>
-    <p>The ratio divides rounded response percentages. It is not a risk ratio calculated from verified counts. No intervals were inferred.</p>
+    <p>{pt
+      ? 'As diferenças subtraem o placebo de cada braço ativo. Diferenças negativas na YMRS indicam maior queda no escore.'
+      : 'Differences subtract placebo from each active arm. Negative YMRS differences indicate a larger drop in score.'}</p>
+    <p>{pt
+      ? 'A razão divide percentuais de resposta arredondados. Não é um risco relativo calculado a partir de contagens verificadas. Nenhum intervalo foi inferido.'
+      : 'The ratio divides rounded response percentages. It is not a risk ratio calculated from verified counts. No intervals were inferred.'}</p>
   </>
 }
 

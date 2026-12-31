@@ -244,11 +244,11 @@ export function PhaseExplorer({ phase }: { phase: 'depression' | 'maintenance' }
     return <section role="alert" className="empty">
       <p>{error}</p>
       <button onClick={() => { setError(''); setStudies(undefined); setAttempt(a => a + 1) }}>
-        <RotateCw size={15} />Retry
+        <RotateCw size={15} />{t('retry')}
       </button>
     </section>
   }
-  if (!studies) return <p role="status">Loading {phase} records…</p>
+  if (!studies) return <p role="status">{t('loading_phase')}</p>
 
   const phaseStudies = studies.filter(s => s.phase === phase)
   if (!phaseStudies.length) {

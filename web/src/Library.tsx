@@ -46,28 +46,32 @@ function validResults(data: Results, phase: Filters['phase']) {
 }
 
 function SafetyNote({row}: {row: Publication}) {
+  const { lang } = useLang()
+  const pt = lang === 'pt'
   const report = safety[row.pmid as keyof typeof safety]
   if (!report || report.doi.toLowerCase() !== row.doi.toLowerCase()) return null
   const trial144 = row.pmid === '22054050'
   return <>
-    <dt>Selected safety findings</dt>
+    <dt>{pt ? 'Achados de segurança selecionados' : 'Selected safety findings'}</dt>
     <dd>{report.note}
       <div className="safety-links">
         {trial144 ? <>
           <a href="https://www.psychiatrist.com/PublishingImages/v72n1103.pdf#page=8"
-            target="_blank" rel="noopener noreferrer">Safety text, p. 1459</a>
+            target="_blank" rel="noopener noreferrer">{pt ? 'Texto de segurança, p. 1459' : 'Safety text, p. 1459'}</a>
           <a href="https://www.psychiatrist.com/PublishingImages/v72n1103.pdf#page=9"
-            target="_blank" rel="noopener noreferrer">Table 7, p. 1460</a>
+            target="_blank" rel="noopener noreferrer">{pt ? 'Tabela 7, p. 1460' : 'Table 7, p. 1460'}</a>
           <a href="https://www.psychiatrist.com/PublishingImages/v75n0319.pdf#page=1"
-            target="_blank" rel="noopener noreferrer">2014 correction</a>
+            target="_blank" rel="noopener noreferrer">{pt ? 'Correção de 2014' : '2014 correction'}</a>
         </> : <a href={'https://pubmed.ncbi.nlm.nih.gov/' + row.pmid + '/#abstract'}
-          target="_blank" rel="noopener noreferrer">Abstract · Results</a>}
+          target="_blank" rel="noopener noreferrer">{pt ? 'Resumo · Resultados' : 'Abstract · Results'}</a>}
       </div>
     </dd>
   </>
 }
 
 function RecordDetails({ row }: { row: Publication }) {
+  const { lang, t } = useLang()
+  const pt = lang === 'pt'
   const [copy, setCopy] = useState<'ready' | 'done' | 'manual'>('ready')
   const citation = row.label + ' (' + row.year + '). ' + row.title +
     (/[.?!]$/.test(row.title) ? ' ' : '. ') + 'https://doi.org/' + row.doi + ' (PMID ' + row.pmid + ')'
@@ -94,25 +98,25 @@ function RecordDetails({ row }: { row: Publication }) {
     </summary>
     <div className="study-reading">
       <dl>
-        <dt>Population</dt><dd>{row.population}</dd>
-        <dt>Duration</dt><dd>{row.duration}</dd>
-        <dt>Outcome</dt><dd>{row.outcome}</dd>
-        <dt>Reported result</dt><dd>{row.result}</dd>
+        <dt>{t('population')}</dt><dd>{row.population}</dd>
+        <dt>{t('duration')}</dt><dd>{row.duration}</dd>
+        <dt>{pt ? 'Desfecho' : 'Outcome'}</dt><dd>{row.outcome}</dd>
+        <dt>{t('reported_result')}</dt><dd>{row.result}</dd>
         <SafetyNote row={row}/>
-        <dt>Limitations</dt><dd>{row.limitations}</dd>
+        <dt>{pt ? 'Limitações' : 'Limitations'}</dt><dd>{row.limitations}</dd>
         <RegistryNote pmid={row.pmid}/>
-        <dt>Source location</dt><dd>{row.locator}</dd>
+        <dt>{t('source_location')}</dt><dd>{row.locator}</dd>
       </dl>
       <div className="study-actions">
         <a className="source-link" href={'https://pubmed.ncbi.nlm.nih.gov/' + row.pmid + '/'}
           target="_blank" rel="noopener noreferrer">PubMed · {row.pmid}<ArrowUpRight size={15} aria-hidden/></a>
         <a className="source-link" href={'https://doi.org/' + row.doi}
-          target="_blank" rel="noopener noreferrer">Article via DOI<ArrowUpRight size={15} aria-hidden/></a>
-        <button onClick={copyCitation}><Copy aria-hidden size={15}/>Copy citation</button>
+          target="_blank" rel="noopener noreferrer">{pt ? 'Artigo via DOI' : 'Article via DOI'}<ArrowUpRight size={15} aria-hidden/></a>
+        <button onClick={copyCitation}><Copy aria-hidden size={15}/>{pt ? 'Copiar citação' : 'Copy citation'}</button>
       </div>
       <div role="status">
-        {copy === 'done' && 'Citation copied.'}
-        {copy === 'manual' && <label>Clipboard unavailable. Select the citation to copy manually.
+        {copy === 'done' && (pt ? 'Citação copiada.' : 'Citation copied.')}
+        {copy === 'manual' && <label>{pt ? 'Área de transferência indisponível. Selecione a citação para copiar manualmente.' : 'Clipboard unavailable. Select the citation to copy manually.'}
           <textarea readOnly value={citation} onFocus={e => e.target.select()} rows={4}/>
         </label>}
       </div>
@@ -123,21 +127,26 @@ function RecordDetails({ row }: { row: Publication }) {
 function PublicationList({ results, reset }: {
   results: Results, reset: () => void
 }) {
-  const { t } = useLang()
+  const { lang, t } = useLang()
+  const pt = lang === 'pt'
   if (!results.total) {
     const restricted = results.status === 'out_of_scope'
     return <div className="empty" role="status">
-      <h2>{restricted ? 'Outside the scope of this library' : 'No matching studies'}</h2>
+      <h2>{restricted
+        ? (pt ? 'Fora do escopo desta biblioteca' : 'Outside the scope of this library')
+        : (pt ? 'Nenhum estudo correspondente' : 'No matching studies')}</h2>
       <p>{restricted
-        ? 'Search for a drug or outcome to explore published research. This tool cannot advise on personal treatment.'
-        : 'Try another keyword or phase. A missing result here does not rule out other published evidence.'}</p>
-      <button onClick={reset}>Browse all studies</button>
+        ? (pt ? 'Busque por um fármaco ou desfecho para explorar estudos publicados. Esta ferramenta não orienta tratamento pessoal.' : 'Search for a drug or outcome to explore published research. This tool cannot advise on personal treatment.')
+        : (pt ? 'Tente outra palavra-chave ou fase. A ausência aqui não descarta outras evidências publicadas.' : 'Try another keyword or phase. A missing result here does not rule out other published evidence.')}</p>
+      <button onClick={reset}>{pt ? 'Ver todos os estudos' : 'Browse all studies'}</button>
     </div>
   }
 
   return <>
     <p role="status" className="result-count">
-      {results.total} {results.total === 1 ? 'study' : 'studies'}{results.status === 'matched' && ' found'}. Select a title for results, limitations and citation.
+      {pt
+        ? `${results.total} ${results.total === 1 ? 'estudo' : 'estudos'}${results.status === 'matched' ? (results.total === 1 ? ' encontrado' : ' encontrados') : ''}. Selecione um título para ver resultados, limitações e citação.`
+        : `${results.total} ${results.total === 1 ? 'study' : 'studies'}${results.status === 'matched' ? ' found' : ''}. Select a title for results, limitations and citation.`}
     </p>
     {Object.entries(phases).map(([phase]) => {
       const papers = results.items.filter(row => row.phase === phase)
@@ -154,7 +163,7 @@ const defaults: Filters = { query: '', phase: 'all' }
 
 const phaseKeyMap = { mania: 'title_mania', depression: 'title_depression', maintenance: 'title_maintenance' } as const
 export function Library() {
-  const { t } = useLang()
+  const { lang, t } = useLang()
   const [assistant, setAssistant] = useState(false)
   const [input, setInput] = useState('')
   const [filters, setFilters] = useState(defaults)
@@ -229,11 +238,11 @@ export function Library() {
     </div>
     <RegistryProvider>
     {error ? <div className="empty" role="alert">
-      <p>Unable to verify the library results. Check the local service and retry.</p>
-      <button onClick={() => submit(filters)}><RotateCw size={16} aria-hidden/>Retry</button>
+      <p>{lang === 'pt' ? 'Não foi possível verificar os resultados da biblioteca. Verifique o serviço local e tente novamente.' : 'Unable to verify the library results. Check the local service and retry.'}</p>
+      <button onClick={() => submit(filters)}><RotateCw size={16} aria-hidden/>{t('retry')}</button>
     </div> : results
       ? <PublicationList results={results} reset={reset}/>
-      : <p role="status">Searching the library…</p>}
+      : <p role="status">{lang === 'pt' ? 'Buscando na biblioteca…' : 'Searching the library…'}</p>}
     </RegistryProvider>
     </>}
   </section>
