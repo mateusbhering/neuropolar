@@ -89,3 +89,7 @@ DailyMed. [Equetro (carbamazepine extended-release capsules), US prescribing inf
 ## 22
 
 DailyMed. [Vraylar (cariprazine capsules), US prescribing information](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b5f7c65-aa2d-452a-b3db-bc85c06ff12f). Sections 12.1 and 12.3 cover unknown mechanism, proposed D2/5-HT1A partial agonism and 5-HT2A antagonism, and active metabolites DCAR and DDCAR (half-life ~1–3 weeks).
+
+## 23
+
+NCBI PubChem 2D chemical structure depictions and compound identifiers: [Lithium carbonate (CID 11125)](https://pubchem.ncbi.nlm.nih.gov/compound/11125), [Aripiprazole (CID 60795)](https://pubchem.ncbi.nlm.nih.gov/compound/60795), [Quetiapine (CID 5002)](https://pubchem.ncbi.nlm.nih.gov/compound/5002), [Lamotrigine (CID 3878)](https://pubchem.ncbi.nlm.nih.gov/compound/3878), [Lurasidone (CID 213046)](https://pubchem.ncbi.nlm.nih.gov/compound/213046), [Valproic acid / active valproate moiety (CID 3121)](https://pubchem.ncbi.nlm.nih.gov/compound/3121), [Olanzapine (CID 135398745)](https://pubchem.ncbi.nlm.nih.gov/compound/135398745), [Carbamazepine (CID 2554)](https://pubchem.ncbi.nlm.nih.gov/compound/2554), [Cariprazine (CID 11154555)](https://pubchem.ncbi.nlm.nih.gov/compound/11154555).

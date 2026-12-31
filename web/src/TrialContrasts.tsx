@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ChevronDown, RotateCw } from 'lucide-react'
 import type { Study } from './evidence'
+import { useLang } from './i18n'
 
 type Value = number | null
 type Contrast = {
@@ -98,9 +99,10 @@ function Comparisons({study}: {study: Study}) {
 }
 
 export function TrialContrasts({study}: {study: Study}) {
+  const { t } = useLang()
   const [open, setOpen] = useState(false)
   return <details className="trial-contrasts" onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary>Compare with placebo<ChevronDown size={16} aria-hidden/></summary>
+    <summary>{t('compare_placebo')}<ChevronDown size={16} aria-hidden/></summary>
     {open && <Comparisons key={study.pmid} study={study}/>}
   </details>
 }

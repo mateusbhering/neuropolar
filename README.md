@@ -1,77 +1,125 @@
 # NeuroPolar
 
-Explore twelve selected trials across [acute mania](docs/science/README.md), [bipolar depression and maintenance](docs/science/phases.md). Trace outcomes to the publications, examine the [pharmacology of nine drugs](docs/science/references.md) and inspect [selected safety observations](docs/science/safety.md). A separate [machine learning experiment](docs/screening.md) prioritizes publications for human review.
+**Traceable clinical pharmacology, data engineering, and evidence retrieval for bipolar disorder research.**
 
-**Research preview · Human clinical and statistical review pending.** This pilot offers no treatment advice or individual response prediction. It does not establish a ranking of drugs.
+[Live Preview (Vercel)](https://neuropolar.vercel.app) · [Scientific Protocol](docs/science/protocol.md) · [Phase Library](docs/science/phases.md) · [Registry Audit](docs/science/registry.md) · [Lakehouse Runbook](docs/lakehouse.md) · [ML Screening Experiment](docs/screening.md)
 
-## Open the dashboard
+> **Research preview · Human clinical and statistical review pending.** NeuroPolar is an exploratory research and engineering project built on public clinical trial abstracts, FDA DailyMed labels, ClinicalTrials.gov records, and NCBI PubChem structures. It provides **no medical advice, treatment rankings, or individual response predictions**.
 
-With the local stack running, visit [NeuroPolar](http://127.0.0.1:8000/) or [the API documentation](http://127.0.0.1:8000/docs). The English interface supports light and dark themes.
+---
 
-| View | What to try |
-| --- | --- |
-| Trial explorer | Switch between **Acute mania**, **Bipolar depression** and **Maintenance**, filter by drug (including lithium, aripiprazole, quetiapine, lamotrigine, lurasidone, divalproex, olanzapine, carbamazepine and cariprazine) and open **Compare with placebo**. |
-| Evidence | Filter by Maintenance and search for lithium. Open a study to check the population, outcomes, safety notes and registration. Clear the filter and try NCT00868699. |
-| Mechanisms | Open lithium to compare enzyme research, cultured neurons and human trial evidence. Each section links to its source. |
-| Sources | Open either mania abstract or continue to the library for all six studies. |
-| Methods | Check time windows, endpoint definitions and what can be compared directly. |
-| Lab | Inspect snapshot counts, the screening experiment, missed records and data versions. |
+## Overview
 
-## Run locally
+NeuroPolar bridges **psychopharmacology** and **modern data/ML engineering** by enforcing cryptographic provenance from primary biomedical registries all the way to interactive visualizations:
 
-Use a POSIX shell, Make, Docker Compose v2 or later, Java 17 and [uv](https://docs.astral.sh/uv/). Run commands from this directory. The first run downloads dependencies, JVM artifacts and container images. No Databricks credentials or API keys are required for the local demo.
+- **Trial Explorer (3 clinical phases):** Compare active arms strictly against each trial's own placebo across **Acute Mania** (day-21 response & YMRS change), **Bipolar Depression** (week-6/8 MADRS change & LSMD with 95% CIs), and **Maintenance** (median days to intervention/relapse & Hazard Ratios) without conflating incompatible scales.
+- **Interactive Pharmacology Map & Mechanisms (9 medications):** Explore a three-column interactive SVG network connecting **9 medications**, **proposed receptor/molecular targets**, and **clinical trial phases**, visually separating *human RCT evidence*, *FDA DailyMed §12.1 hypotheses*, and *preclinical laboratory findings*, paired with offline **NCBI PubChem 2D chemical structures**.
+- **Evidence Library & Extractive Research Assistant:** Search all 12 curated trials by drug, outcome, PMID, DOI, or ClinicalTrials.gov NCT (with English & Portuguese aliases) and query an offline extractive assistant that returns verbatim PubMed Results excerpts, SHA-256 hashes, explicit missing-data notices, and strict abstention on personal treatment advice.
+- **Data & Model Lab:** Inspect the local **PySpark + Delta Lake** Medallion pipeline (Bronze → Silver → Gold), **PostgreSQL + pgvector** snapshot reconciliation, and a reproducible **TF-IDF + Logistic Regression** literature screening benchmark over 1,192 pinned PubMed titles.
+- **Bilingual UI & Accessibility:** Instant **EN / PT-BR** interface toggle and **dark / light** theme switcher, preserving original published trial titles and excerpts verbatim.
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    subgraph Sources["Public Biomedical Sources"]
+        PM["PubMed E-utilities (XML)"]
+        CT["ClinicalTrials.gov v2 API"]
+        DM["FDA DailyMed Labels (§12.1, §12.3)"]
+        PC["NCBI PubChem (2D CIDs)"]
+    end
+
+    subgraph Integrity["Cryptographic Provenance & Locks"]
+        LOCKS["SHA-256 Locks + Arm Ledgers\nRetraction & Erratum Guards"]
+    end
+
+    subgraph Data["Lakehouse & Serving"]
+        DELTA["PySpark + Delta Lake\nBronze → Silver → Gold\n(Local & Databricks)"]
+        PG["PostgreSQL + pgvector\nReconciled Snapshots"]
+        API["FastAPI Read-Only API\n/evidence · /phases · /statistics\n/registry · /search · /ask · /lab"]
+    end
+
+    subgraph UI["Frontend (React 19 + TypeScript + Vite)"]
+        WEB["Trial Explorer · Pharmacology Map\nEvidence Library · Research Assistant\nData & Model Lab (EN / PT-BR)"]
+    end
+
+    PM --> LOCKS
+    CT --> LOCKS
+    DM --> WEB
+    PC --> WEB
+    LOCKS --> DELTA --> PG --> API --> WEB
+    LOCKS -. "Locked snapshot mode (Vercel)" .-> API
+```
+
+---
+
+## Curated Scientific Coverage (12 Trials · 9 Medications)
+
+| Phase | Trial | Medications (vs. Placebo) | Primary Scale / Endpoint | ClinicalTrials.gov |
+| --- | --- | --- | --- | --- |
+| **Acute Mania** | [Keck et al. (2009)](https://pubmed.ncbi.nlm.nih.gov/18835043/) | Aripiprazole, Lithium | Day 21 YMRS & response | Indirect (`NCT00095511`) |
+| **Acute Mania** | [Bowden et al. (2005)](https://pubmed.ncbi.nlm.nih.gov/15669897/) | Quetiapine, Lithium | Day 21 YMRS & response *(lithium values omitted in abstract)* | Unresolved |
+| **Acute Mania** | [Tohen et al. (2008)](https://pubmed.ncbi.nlm.nih.gov/19014751/) | Olanzapine, Divalproex | Week 3 YMRS *(divalproex week-3 value omitted in abstract)* | Direct (`NCT00094549`) |
+| **Acute Mania** | [Bowden et al. (2006)](https://pubmed.ncbi.nlm.nih.gov/17107240/) | Divalproex ER | Day 21 MRS ≥50% response *(distinct from YMRS)* | Direct (`NCT00060905`) |
+| **Acute Mania** | [Weisler et al. (2004)](https://pubmed.ncbi.nlm.nih.gov/15119909/) | Carbamazepine ER | Week 3 YMRS ≥50% responder rate | Unresolved |
+| **Acute Mania** | [Sachs et al. (2015)](https://pubmed.ncbi.nlm.nih.gov/25532076/) | Cariprazine | Week 3 YMRS ≥50% response | Unresolved |
+| **Bipolar Depression** | [Young et al. (2010), EMBOLDEN I](https://pubmed.ncbi.nlm.nih.gov/20122369/) | Quetiapine, Lithium | Week 8 MADRS mean change | Direct (`NCT00206141`) |
+| **Bipolar Depression** | [Loebel et al. (2014)](https://pubmed.ncbi.nlm.nih.gov/24170180/) | Lurasidone | Week 6 MADRS mean change | Direct (`NCT00868699`, posted results) |
+| **Bipolar Depression** | [Durgam et al. (2016)](https://pubmed.ncbi.nlm.nih.gov/26541814/) | Cariprazine | Week 6 MADRS LSMD vs. placebo (95% CI) | Direct (`NCT01396447`, posted results) |
+| **Maintenance** | [Calabrese et al. (2003)](https://pubmed.ncbi.nlm.nih.gov/14628976/) | Lamotrigine, Lithium | Median days to mood intervention (up to 18 mo) | Unresolved |
+| **Maintenance** | [Weisler et al. (2011), Trial 144](https://pubmed.ncbi.nlm.nih.gov/22054050/) | Quetiapine, Lithium | Hazard ratio for mood recurrence (up to 104 wk; 2014 erratum tracked) | Direct (`NCT00314184`) |
+| **Maintenance** | [Tohen et al. (2006)](https://pubmed.ncbi.nlm.nih.gov/16449478/) | Olanzapine | Median days to symptomatic relapse & relapse rate (48 wk) | Unresolved |
+
+---
+
+## Tech Stack
+
+- **Data Engineering:** Python 3.12, PySpark 4.0, Delta Lake 4.0, Databricks Free Edition job script ([build_evidence.py](databricks/build_evidence.py)), PostgreSQL 17 + `pgvector`.
+- **Backend & Verification:** FastAPI, Pydantic v2 (strict validation), SciPy (Newcombe-Wilson & Katz binary contrast engine), scikit-learn (TF-IDF + Logistic Regression screening), `defusedxml`, `httpx`.
+- **Frontend:** React 19, TypeScript, Vite 7, custom interactive SVG pharmacology graph, Lucide icons, responsive desktop & mobile layouts.
+- **Quality & Deployment:** `ruff`, `pytest` (142 collected unit/integration/Delta tests), 58-case offline retrieval & abstention suite, Playwright E2E + live Docker tests, manual GitHub Actions verification workflow ([verify.yml](.github/workflows/verify.yml)), Docker Compose, and zero-cost serverless Vercel deployment ([api/index.py](api/index.py), [vercel.json](vercel.json)).
+
+---
+
+## Scientific Integrity Guardrails
+
+1. **Cryptographic Source Locks:** Every curated dataset (`evidence.json`, `phases.json`, `passages.json`, `registry.json`) is SHA-256 locked against normalized PubMed abstract sections and ClinicalTrials.gov responses. During ingestion (`make ingest` / `make registry`), upstream drift, unreviewed errata, or retractions block updates; at runtime, the API validates local locks and snapshots offline and fails closed (`HTTP 503`) on tampering or mismatch.
+2. **Independent Arm Ledgers:** Both `pubmed.py` and `phases.py` enforce independent arm-level verification ledgers so transposed or misattributed numbers fail validation even when every token exists in the abstract.
+3. **Preserved Missingness & Denominator Discipline:** Missing outcomes (e.g., Bowden 2005 day-21 lithium, Tohen 2008 week-3 divalproex, Durgam 2016 0.75 mg/day LSMD) stay `null` and are never imputed as zero. Registry enrollment, randomized counts, and analyzed/ITT populations are kept strictly separate.
+4. **Abstention-First Research Assistant:** The `/api/ask` endpoint never generates free-form medical text. It retrieves only verbatim verified PubMed Results excerpts and abstains on personal treatment advice, dosing questions, drug rankings, or unsupported comparisons (58/58 offline acceptance cases passing).
+
+---
+
+## Quick Start (Local Docker Stack)
+
+Prerequisites: POSIX shell, `make`, Docker Compose v2+, Java 17 (for local PySpark/Delta), Node.js 24+, and [uv](https://docs.astral.sh/uv/).
 
 ```sh
 make demo
 ```
 
-This creates a local Python 3.12 environment, generates a random password in an ignored `.env`, starts PostgreSQL with pgvector, builds three local Delta tables, reconciles them, loads a versioned snapshot and starts the built web app. It verifies the live API against the curated inputs. The default host ports are loopback-only 8000 for the app and 55437 for PostgreSQL.
+This creates the `.venv`, starts PostgreSQL (`pgvector`), builds and reconciles the Bronze/Silver/Gold Delta Lake tables, loads the verified snapshot into PostgreSQL, builds and starts the dashboard container, and runs `scripts/smoke.py`.
 
-- `make stop` stops the services and preserves the database volume. Keep the original `.env` with that volume.
-- `make app` restarts or rebuilds an already populated stack. Use `make demo` after changing the evidence.
-- `make ingest` rechecks all six abstracts via PubMed. It stops on source drift and never rewrites curated values.
-- `make registry` runs `make ingest` and then checks all six PMIDs against ClinicalTrials.gov. See the [registration report and cache instructions](docs/science/registry.md).
-- `make screening` fetches metadata for the pinned article panel and prints a fresh experimental report. See [reproduction notes](docs/screening.md) before comparing results.
-- `make test` runs formatting, lint and Python checks. The Delta test uses local Spark. Three source regressions require the caches populated by `make ingest`. A fourth requires `make registry`.
-- For UI tests, use Node.js 24 or later. Run `cd web && npm ci && npx playwright install chromium && npm test`. With Chrome installed on macOS, `PLAYWRIGHT_CHANNEL=chrome make ui-test` works from the root. These tests use HTTP fixtures.
-- Against a running stack, use `.venv/bin/python scripts/smoke.py` for API checks. Run `cd web && npm run test:live` to exercise the compiled application in desktop and mobile layouts. Set `PLAYWRIGHT_CHANNEL=chrome` to use installed Chrome. The tests read the local database through the API.
-- For interactive development, use `npm run dev` in `web` with the Docker API running on port 8000. The Docker image serves a compiled frontend, so restart with `make app` after modifying the UI.
+Open **[http://127.0.0.1:8000/](http://127.0.0.1:8000/)** (or [API docs](http://127.0.0.1:8000/docs)).
 
-## What the data support
+### Common Commands
 
-**Trial explorer.** The two acute mania trials are [Bowden et al. (2005)](https://pubmed.ncbi.nlm.nih.gov/15669897/) and [Keck et al. (2009)](https://pubmed.ncbi.nlm.nih.gov/18835043/). Both report mean change in Young Mania Rating Scale (YMRS) score as their primary efficacy outcome. The binary response percentages are a separate measure. Neither abstract gives an explicit numerical response cutoff. In [Bowden's abstract](https://pubmed.ncbi.nlm.nih.gov/15669897/) the numerical lithium outcomes at day 21 are missing. In [Keck's study](https://pubmed.ncbi.nlm.nih.gov/18835043/) the placebo arm ended after week three.
+| Command | Purpose |
+| --- | --- |
+| `make demo` | Full local pipeline: setup → Delta Lake → PostgreSQL → Docker dashboard → smoke check |
+| `make ingest` | Re-verify all 12 publications, arm ledgers, excerpts, and correction notices against PubMed |
+| `make registry` | Reconcile all 12 PMIDs against ClinicalTrials.gov v2 API |
+| `make test` | Run `ruff check`, `ruff format --check`, and full `pytest` suite (including local Spark Delta) |
+| `make evaluate` | Run the 58-case offline retrieval, citation, and abstention evaluation suite |
+| `PLAYWRIGHT_CHANNEL=chrome make ui-test` | Build frontend and run Playwright desktop + mobile UI test suite |
+| `make screening` | Reproduce the 1,192-article PubMed ML screening benchmark |
+| `make stop` | Stop local Docker containers while preserving the PostgreSQL volume |
 
-The app preserves these gaps. It does not derive responder counts from rounded values, pool the trials or claim a direct aripiprazole versus quetiapine comparison. See the [statistical methods and calculations](docs/statistics.md), [research notes](docs/science/README.md), [extraction protocol](docs/science/protocol.md) and [bibliography](docs/science/references.md). Adult-only eligibility, complete safety data, bias assessments, retraction checks beyond PubMed and full-text reconciliation remain open.
+---
 
-**Evidence library.** The [additional studies](docs/science/phases.md) cover two separate questions. [Young](https://pubmed.ncbi.nlm.nih.gov/20122369/) and [Loebel](https://pubmed.ncbi.nlm.nih.gov/24170180/) report changes in depression scores at different weeks. [Calabrese](https://pubmed.ncbi.nlm.nih.gov/14628976/) measured time to additional treatment. [Weisler](https://pubmed.ncbi.nlm.nih.gov/22054050/) measured time to a mood event. These endpoints stay separate. The [safety notes](docs/science/safety.md) document a discrepancy in the published safety totals for Trial 144.
+## Limitations & Roadmap
 
-**Trial registration.** The [identifier and gap report](docs/science/registry.md) documents three direct matches, one indirect association and two unresolved publications. Registry enrollment, published randomization and outcome analysis counts remain separate. All efficacy calculations in the trial explorer continue to use the two mania abstracts.
-
-## How the pieces fit
-
-```text
-Two acute mania records → manual extraction + version checks
-  → PySpark / Delta Lake → bronze snapshot → silver arms → gold contrasts
-  → independent Python reconciliation → PostgreSQL → FastAPI → React
-Four additional records → separate source checks → six-study library → local search
-PubMed accessions + ClinicalTrials.gov references → local registry snapshot → Evidence
-Separate PubMed title panel → TF-IDF + logistic regression → screening report → Lab
-```
-
-[Evidence](data/curated/evidence.json) and the [source lock](data/curated/source-lock.json) are versioned. The [ingestion checker](src/neuropolar/pubmed.py) compares identifiers, bibliographic details, field values, an independent transcription and hashes of normalized abstract sections. These checks can detect changes. They cannot decide whether a claim is clinically valid. Raw records, credentials, caches, Spark output and database files remain outside Git.
-
-The [additional phase records](data/curated/phases.json) have a [separate source lock](data/curated/phases-lock.json). The [phase checker](src/neuropolar/phases.py) checks identifiers, linked notices and the presence of extracted numbers in the abstract. It cannot detect every misattribution of a number to a study arm. The lakehouse counts displayed in Lab cover only the two mania trials.
-
-- `GET /api/registry` returns separate [publication links and trial records](data/curated/registry.json). This endpoint and NCT lookup verify the snapshot locally. A registry failure leaves article keyword search and mania statistics available.
-- `GET /api/statistics` computes [descriptive comparisons](reports/contrasts.json) against each trial's own placebo. Each displayed estimate is checked against the trial arms.
-- `POST /api/search` accepts a JSON body such as `{"phase":"maintenance","query":"lithium"}`. Omit both fields to browse all six records. The [local search](src/neuropolar/search.py) accepts exact PMID, NCT and DOI lookups, author surnames, keywords and selected Portuguese aliases. All significant terms must occur in the same record. TF-IDF orders matching publications within each displayed phase. A match cannot establish a treatment effect. Do not enter personal details.
-
-Use the [lakehouse runbook](docs/lakehouse.md) for local and optional Databricks serverless execution. The local deployment reads verified PostgreSQL revisions. No cloud job runs on startup. The pgvector extension is available for future work. There is no active embedding service or generative clinical assistant.
-
-## Machine learning
-
-The [screening experiment](docs/screening.md) uses a [pinned set of 1,192 publication IDs](data/curated/screening_pmids.txt). The target is an indexing tag. In the [measured run](reports/screening.json), the first 76 of 380 held-out titles contained 24 of 28 tagged articles. Four were missed. All records must remain available to reviewers. This experiment cannot be used to assess treatment efficacy.
-
-## Next research decisions
-
-Resolve the remaining registry discrepancies against protocols and full reports, specify eligibility and outcomes for each phase, and seek independent clinical and statistical review before synthesis. Review adverse-event denominators, exposure time and risk of bias. The [verification log](reports/verification.md) records what has been tested locally and what remains open.
+- **Current boundaries:** Abstract-level extraction for most trials (with targeted full-text checks for Trial 144 and Loebel 2014); purposive 12-study selection rather than a systematic review; unresolved enrollment discrepancies documented in [registry.md](docs/science/registry.md); human clinical and statistical review pending.
+- **Planned next steps:** Expand the PySpark/Delta Lakehouse to all three phases and run scheduled jobs on Databricks Free Edition; automate the existing [verify.yml](.github/workflows/verify.yml) workflow on push/PR; benchmark local embeddings with `pgvector` against TF-IDF in the Lab; ingest descriptive pharmacovigilance signals from openFDA (FAERS).

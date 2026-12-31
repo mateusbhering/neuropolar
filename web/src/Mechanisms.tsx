@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { ArrowUpRight, FlaskConical, Microscope, UsersRound } from 'lucide-react'
+import { PharmacologyMap, type DrugName } from './PharmacologyMap'
+import { useLang } from './i18n'
 
 // Keep the labels and study identifiers aligned with docs/science/references.md.
 const sources = {
@@ -33,10 +35,18 @@ function Cite({ source }: {source: Citation}) {
   </a>
 }
 
-const drugs = [
+const drugs: readonly DrugName[] = [
   'Lithium', 'Aripiprazole', 'Quetiapine', 'Lamotrigine', 'Lurasidone',
   'Divalproex', 'Olanzapine', 'Carbamazepine', 'Cariprazine',
-] as const
+]
+
+type Molecule = {
+  file: string
+  cid: number
+  compound: string
+  formula: string
+  mw: string
+}
 
 type Profile = {
   question: string
@@ -45,9 +55,10 @@ type Profile = {
   action: string
   disposition: string
   interpretation: string
+  molecule: Molecule
 }
 
-const profiles: Record<typeof drugs[number], Profile> = {
+const profiles: Record<DrugName, Profile> = {
   Lithium: {
     question: 'How might lithium affect neuronal activity?',
     label: 'lithium',
@@ -55,6 +66,7 @@ const profiles: Record<typeof drugs[number], Profile> = {
     action: 'The US label describes lithium’s mood-stabilizing mechanism as unknown.',
     disposition: 'The kidneys account for most lithium elimination.',
     interpretation: 'Keck and colleagues reported changes in manic symptoms at week 3. The abstract does not establish which cellular process explains those changes.',
+    molecule: { file: 'lithium.png', cid: 11125, compound: 'Lithium carbonate', formula: 'CLi₂O₃', mw: '73.9 g/mol' },
   },
   Aripiprazole: {
     question: 'Which receptors might contribute to aripiprazole’s effects?',
@@ -63,6 +75,7 @@ const profiles: Record<typeof drugs[number], Profile> = {
     action: 'The therapeutic mechanism remains uncertain. The US label proposes partial agonism at dopamine D₂ and serotonin 5-HT₁A receptors alongside antagonism at serotonin 5-HT₂A receptors.',
     disposition: 'The liver enzymes CYP2D6 and CYP3A4 participate in aripiprazole metabolism.',
     interpretation: 'Keck and colleagues measured changes in manic symptoms at week 3. Their abstract reports no test of whether receptor activity mediated those changes.',
+    molecule: { file: 'aripiprazole.png', cid: 60795, compound: 'Aripiprazole', formula: 'C₂₃H₂₇Cl₂N₃O₂', mw: '448.4 g/mol' },
   },
   Lamotrigine: {
     question: 'What do laboratory studies suggest about lamotrigine?',
@@ -71,6 +84,7 @@ const profiles: Record<typeof drugs[number], Profile> = {
     action: 'The therapeutic mechanism remains uncertain. In laboratory experiments, inhibition of voltage-sensitive sodium channels may affect glutamate release. The role of this effect in bipolar maintenance treatment is unresolved.',
     disposition: 'Glucuronidation is the main route by which the body metabolizes lamotrigine.',
     interpretation: 'Calabrese and colleagues measured the time until additional drug treatment for a mood episode. Participants had already stabilized during an open-label lamotrigine phase.',
+    molecule: { file: 'lamotrigine.png', cid: 3878, compound: 'Lamotrigine', formula: 'C₉H₇Cl₂N₅', mw: '256.09 g/mol' },
   },
   Lurasidone: {
     question: 'What might contribute to lurasidone’s effects?',
@@ -79,6 +93,7 @@ const profiles: Record<typeof drugs[number], Profile> = {
     action: 'The therapeutic mechanism remains uncertain. The US label proposes that antagonism at dopamine D₂ and serotonin 5-HT₂A receptors may contribute to effects in bipolar depression.',
     disposition: 'CYP3A4 is the main enzyme involved in lurasidone metabolism.',
     interpretation: 'Loebel and colleagues measured the change in depression scores after six weeks in bipolar I disorder. That endpoint does not establish long-term prevention of mood episodes.',
+    molecule: { file: 'lurasidone.png', cid: 213046, compound: 'Lurasidone', formula: 'C₂₈H₃₆N₄O₂S', mw: '492.7 g/mol' },
   },
   Quetiapine: {
     question: 'Which receptors might contribute to quetiapine’s effects?',
@@ -87,6 +102,7 @@ const profiles: Record<typeof drugs[number], Profile> = {
     action: 'The therapeutic mechanism remains uncertain. The US label proposes a role for antagonism at dopamine D₂ and serotonin 5-HT₂ receptors.',
     disposition: 'The liver extensively metabolizes quetiapine. CYP3A4 inhibitors can increase exposure and inducers can decrease it.',
     interpretation: 'Bowden and colleagues measured changes in manic symptoms at day 21. Their abstract reports no test of whether receptor activity mediated those changes.',
+    molecule: { file: 'quetiapine.png', cid: 5002, compound: 'Quetiapine', formula: 'C₂₁H₂₅N₃O₂S', mw: '383.5 g/mol' },
   },
   Divalproex: {
     question: 'What is known about valproate’s mechanism in bipolar mania?',
@@ -95,14 +111,16 @@ const profiles: Record<typeof drugs[number], Profile> = {
     action: 'The therapeutic mechanism remains uncertain. Divalproex sodium dissociates to the valproate ion in the gastrointestinal tract; the US label notes that its therapeutic mechanisms have not been established, though increased brain GABA concentrations have been suggested in epilepsy.',
     disposition: 'Extended-release divalproex tablets show lower average bioavailability than equal total daily doses of delayed-release divalproex tablets.',
     interpretation: 'Bowden and colleagues measured Mania Rating Scale (MRS) response at day 21 in hospitalized patients. That trial does not establish which cellular pathway accounted for symptom reduction.',
+    molecule: { file: 'divalproex.png', cid: 3121, compound: 'Valproic acid (active valproate moiety)', formula: 'C₈H₁₆O₂', mw: '144.21 g/mol' },
   },
   Olanzapine: {
     question: 'Which receptors are proposed for olanzapine?',
     label: 'olanzapine',
     trial: 'tohen2008',
-    action: 'The therapeutic mechanism remains uncertain. The US label states the mechanism is unclear and proposes a combination of dopamine and serotonin 5-HT₂ receptor antagonism.',
+    action: 'The therapeutic mechanism remains uncertain. The US label states the mechanism is unclear in the listed indications and proposes that efficacy in schizophrenia could be mediated through dopamine and serotonin 5-HT₂ antagonism.',
     disposition: 'Olanzapine undergoes extensive first-pass metabolism (roughly 40% before reaching systemic circulation), with a mean elimination half-life of about 30 hours (21 to 54 hours).',
     interpretation: 'Tohen and colleagues measured week-3 YMRS change in mild to moderate mania. Their abstract does not test receptor occupancy or establish which pathway mediated clinical change.',
+    molecule: { file: 'olanzapine.png', cid: 135398745, compound: 'Olanzapine', formula: 'C₁₇H₂₀N₄S', mw: '312.4 g/mol' },
   },
   Carbamazepine: {
     question: 'What is established about carbamazepine in bipolar mania?',
@@ -111,6 +129,7 @@ const profiles: Record<typeof drugs[number], Profile> = {
     action: 'The therapeutic mechanism remains uncertain. The US label states that the mechanism of action of extended-release carbamazepine in acute manic or mixed episodes of bipolar disorder is unclear.',
     disposition: 'Carbamazepine is primarily metabolized in the liver, with CYP3A4 as the major isoform forming carbamazepine-10,11-epoxide, and is about 76% bound to plasma proteins.',
     interpretation: 'Weisler and colleagues measured week-3 YMRS responder rates with extended-release carbamazepine capsules. Clinical response does not identify the underlying molecular target.',
+    molecule: { file: 'carbamazepine.png', cid: 2554, compound: 'Carbamazepine', formula: 'C₁₅H₁₂N₂O', mw: '236.27 g/mol' },
   },
   Cariprazine: {
     question: 'How do cariprazine and its active metabolites behave?',
@@ -119,6 +138,7 @@ const profiles: Record<typeof drugs[number], Profile> = {
     action: 'The therapeutic mechanism remains uncertain. The US label describes the mechanism as unknown and proposes partial agonism at dopamine D₂ and serotonin 5-HT₁A receptors with antagonism at 5-HT₂A receptors.',
     disposition: 'Activity is thought to involve cariprazine and two pharmacologically active metabolites, DCAR and DDCAR; mean half-lives are 2–4 days for cariprazine, 1–2 days for DCAR and roughly 1–3 weeks for DDCAR.',
     interpretation: 'Durgam and colleagues measured week-6 MADRS differences versus placebo in bipolar I depression. The abstract does not test which receptor or metabolite accounted for the observed effect.',
+    molecule: { file: 'cariprazine.png', cid: 11154555, compound: 'Cariprazine', formula: 'C₂₁H₃₂Cl₂N₄O', mw: '427.4 g/mol' },
   },
 }
 
@@ -138,9 +158,12 @@ function LithiumEvidence() {
 }
 
 export function Mechanisms() {
-  const [drug, setDrug] = useState<typeof drugs[number]>('Lithium')
+  const { t } = useLang()
+  const [drug, setDrug] = useState<DrugName>('Lithium')
   const profile = profiles[drug]
+  const mol = profile.molecule
   return <>
+    <PharmacologyMap selectedDrug={drug} onSelectDrug={setDrug} />
     <div className="filters mechanism-filter">
       <div className="trials" role="group" aria-label="Drug profile">
         {drugs.map(name => <button key={name} aria-pressed={name === drug} onClick={() => setDrug(name)}>{name}</button>)}
@@ -150,18 +173,31 @@ export function Mechanisms() {
       <div>
         <h2>{profile.question}</h2>
         <section>
-          <h3>Therapeutic mechanism</h3>
+          <h3>{t('mech_therapeutic')}</h3>
           <p>{profile.action}</p>
           <Cite source={profile.label}/>
         </section>
         {drug === 'Lithium' && <LithiumEvidence/>}
+        <figure className="molecule-card">
+          <div className="molecule-img">
+            <img src={`/molecules/${mol.file}`} alt={`2D chemical structure of ${mol.compound}`} width={220} height={147} />
+          </div>
+          <figcaption>
+            <strong>{t('mech_molecule')} · {mol.compound}</strong>
+            <span>{mol.formula} · {mol.mw}</span>
+            <a className="source-link" href={`https://pubchem.ncbi.nlm.nih.gov/compound/${mol.cid}`}
+              target="_blank" rel="noopener noreferrer">
+              {t('mech_pubchem')} {mol.cid}<ArrowUpRight size={14} aria-hidden/>
+            </a>
+          </figcaption>
+        </figure>
       </div>
       <aside>
-        <h2>Pharmacokinetics</h2>
+        <h2>{t('mech_pk')}</h2>
         <p>{profile.disposition}</p>
         <Cite source={profile.label}/>
         <section>
-          <h3><UsersRound aria-hidden/>Human trial</h3>
+          <h3><UsersRound aria-hidden/>{t('mech_human_trial')}</h3>
           <p>{profile.interpretation}</p>
           <Cite source={profile.trial}/>
         </section>

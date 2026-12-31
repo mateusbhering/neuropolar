@@ -139,6 +139,34 @@ test('switch Trial Explorer across acute mania, bipolar depression and maintenan
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
+test('interactive pharmacology map highlights targets/phases and EN/PT-BR toggle translates UI', async ({page}, info) => {
+  await page.route('**/api/evidence', route => route.fulfill({json: data}))
+  await page.goto('/')
+  // Switch UI language to PT-BR and confirm persistence across reload
+  await page.getByRole('button', {name: 'PT-BR', exact: true}).click()
+  await expect(page.getByRole('heading', {name: 'Mania aguda', exact: true})).toBeVisible()
+  await expect(page.getByRole('button', {name: 'Mecanismos', exact: true})).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', {name: 'Mania aguda', exact: true})).toBeVisible()
+  // Open Mechanisms in PT-BR and interact with the Pharmacology Map
+  await page.getByRole('button', {name: 'Mecanismos', exact: true}).click()
+  await expect(page.getByRole('heading', {name: 'Mapa interativo de farmacologia'})).toBeVisible()
+  await page.getByRole('button', {name: /Map target: Dopamina/}).click()
+  await expect(page.getByRole('button', {name: /Map target: Dopamina/})).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.map-inspector')).toContainText('Aripiprazole')
+  await expect(page.locator('.map-inspector')).toContainText('Cariprazine')
+  await page.getByRole('button', {name: 'Lamotrigine', exact: true}).click()
+  await expect(page.getByRole('button', {name: /Map target: Dopamina/})).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByRole('button', {name: 'Map drug: Lamotrigine'})).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', {name: 'Map drug: Cariprazine'}).click()
+  await expect(page.locator('.molecule-card')).toContainText('PubChem CID 11154555')
+  await page.screenshot({path: info.outputPath('pharmacology-map-pt.png'), fullPage: true})
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  // Switch back to EN
+  await page.getByRole('button', {name: 'EN', exact: true}).click()
+  await expect(page.getByRole('heading', {name: 'Interactive pharmacology map'})).toBeVisible()
+})
+
 test('lab separates trial data from screening and recovers from inconsistent reports', async ({page}, info) => {
   const screening = JSON.parse(readFileSync('../reports/screening.json', 'utf8'))
   const lakehouse = {revision: 'test-revision', bronze: 1, silver: 6, gold: 4, missing: 1}

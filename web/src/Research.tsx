@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronDown, Copy, FileSearch, Search } from 'lucide-react'
+import { useLang } from './i18n'
 import './research.css'
 
 const prompts = [
@@ -101,6 +102,7 @@ function CitedResult({item, browse}: {item: Finding, browse:(pmid:string)=>void}
 }
 
 export function Research({browse}: {browse:(pmid:string)=>void}) {
+  const { t } = useLang()
   const [question,setQuestion] = useState('')
   const [phase,setPhase] = useState<Query['phase']>('all')
   const [result,setResult] = useState<Answer>()
@@ -129,11 +131,11 @@ export function Research({browse}: {browse:(pmid:string)=>void}) {
     }
   }
   return <div className="research">
-    <p>Ask about trial outcomes in the local collection. Omit personal details. Independent clinical review is pending.</p>
+    <p>{t('assistant_intro')}</p>
     <form onSubmit={e => { e.preventDefault(); if (state !== 'busy' && question.trim()) ask({phase, question:question.trim()}) }}>
       <label className="library-keywords">
         <FileSearch size={20} aria-hidden/>
-        <textarea rows={1} aria-label="Research question" placeholder="Ask about a drug, study or outcome"
+        <textarea rows={1} aria-label="Research question" placeholder={t('assistant_placeholder')}
           onKeyDown={e => {
             if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault()
@@ -145,14 +147,16 @@ export function Research({browse}: {browse:(pmid:string)=>void}) {
       </label>
       <label className="select"><select aria-label="Research phase" value={phase}
         onChange={e => {clear(); setPhase(e.target.value as Query['phase'])}}>
-        <option value="all">All phases</option>
-        {Object.entries(phases).map(([id,name]) => <option key={id} value={id}>{name}</option>)}
+        <option value="all">{t('all_phases')}</option>
+        <option value="mania">{t('title_mania')}</option>
+        <option value="depression">{t('title_depression')}</option>
+        <option value="maintenance">{t('title_maintenance')}</option>
       </select><ChevronDown size={16} aria-hidden/></label>
-      <button type="submit" disabled={!question.trim() || state === 'busy'}>Ask</button>
+      <button type="submit" disabled={!question.trim() || state === 'busy'}>{t('assistant_btn')}</button>
     </form>
     <div className="library-help">
-      <p>Retrieves published findings and short excerpts. No treatment advice or individual predictions.</p>
-      {(question || phase !== 'all') && <button onClick={()=>{clear(); setQuestion(''); setPhase('all')}}>Clear</button>}
+      <p>{t('assistant_help')}</p>
+      {(question || phase !== 'all') && <button onClick={()=>{clear(); setQuestion(''); setPhase('all')}}>{t('assistant_clear')}</button>}
     </div>
     {state === 'busy' && <p role="status">Checking sources…</p>}
     {state === 'failed' && <p role="alert">Unable to verify sources. Check the local service and ask again.</p>}
@@ -167,7 +171,7 @@ export function Research({browse}: {browse:(pmid:string)=>void}) {
       {result.findings.map(f=><CitedResult key={f.pmid+f.topic} item={f} browse={browse}/>)}
     </div>}
     {state === 'idle' && !result?.findings.length && <div className="research-prompts">
-      <h2>Try a question</h2>
+      <h2>{t('assistant_try')}</h2>
       {prompts.map(q=><button key={q} onClick={()=>{setQuestion(q);setPhase('all');ask({question:q,phase:'all'})}}>
         <Search size={16} aria-hidden/>{q}
       </button>)}

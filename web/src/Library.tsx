@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowUpRight, ChevronDown, Copy, RotateCw, Search } from 'lucide-react'
 import { RegistryNote, RegistryProvider } from './Registry'
 import { Research } from './Research'
+import { useLang } from './i18n'
 import safety from './safety.json'
 import './library.css'
 
@@ -122,6 +123,7 @@ function RecordDetails({ row }: { row: Publication }) {
 function PublicationList({ results, reset }: {
   results: Results, reset: () => void
 }) {
+  const { t } = useLang()
   if (!results.total) {
     const restricted = results.status === 'out_of_scope'
     return <div className="empty" role="status">
@@ -137,8 +139,9 @@ function PublicationList({ results, reset }: {
     <p role="status" className="result-count">
       {results.total} {results.total === 1 ? 'study' : 'studies'}{results.status === 'matched' && ' found'}. Select a title for results, limitations and citation.
     </p>
-    {Object.entries(phases).map(([phase, label]) => {
+    {Object.entries(phases).map(([phase]) => {
       const papers = results.items.filter(row => row.phase === phase)
+      const label = t(phaseKeyMap[phase as Phase])
       return papers.length > 0 && <section className="library-group" data-phase={phase} key={phase} aria-label={label}>
         <h2>{label}</h2>
         <div>{papers.map(row => <RecordDetails key={row.pmid} row={row}/>)}</div>
@@ -148,7 +151,10 @@ function PublicationList({ results, reset }: {
 }
 
 const defaults: Filters = { query: '', phase: 'all' }
+
+const phaseKeyMap = { mania: 'title_mania', depression: 'title_depression', maintenance: 'title_maintenance' } as const
 export function Library() {
+  const { t } = useLang()
   const [assistant, setAssistant] = useState(false)
   const [input, setInput] = useState('')
   const [filters, setFilters] = useState(defaults)
@@ -186,10 +192,10 @@ export function Library() {
 
   return <section className="library">
     <div className="library-title">
-      <h1 className="lab-title">Evidence library</h1>
+      <h1 className="lab-title">{t('library_title')}</h1>
       <div className="switch" role="group" aria-label="Evidence tools">
-        <button aria-pressed={!assistant} onClick={()=>setAssistant(false)}>Studies</button>
-        <button aria-pressed={assistant} onClick={()=>setAssistant(true)}>Research assistant</button>
+        <button aria-pressed={!assistant} onClick={()=>setAssistant(false)}>{t('tab_studies')}</button>
+        <button aria-pressed={assistant} onClick={()=>setAssistant(true)}>{t('tab_assistant')}</button>
       </div>
     </div>
     {assistant ? <Research browse={pmid=>{
@@ -197,29 +203,29 @@ export function Library() {
       submit({query:pmid, phase:'all'})
       setAssistant(false)
     }}/> : <>
-    <p>Browse selected studies by phase. Safety notes are partial. Independent clinical review is pending.</p>
+    <p>{t('library_intro')}</p>
     <form role="search" aria-label="Evidence library" onSubmit={event => {
       event.preventDefault()
       submit({ ...filters, query: input.trim() })
     }}>
       <label className="library-keywords">
         <Search size={20} aria-hidden/>
-        <input type="search" aria-label="Keywords" placeholder="Drug, outcome, PMID, DOI or NCT"
+        <input type="search" aria-label="Keywords" placeholder={t('search_placeholder')}
           value={input} maxLength={250} autoComplete="off" onChange={event => setInput(event.target.value)}/>
       </label>
       <label className="select">
         <select aria-label="Treatment phase" value={filters.phase} onChange={event =>
           submit({ query: input.trim(), phase: event.target.value as Filters['phase'] })}>
-          <option value="all">All phases</option>
-          {Object.entries(phases).map(([phase, name]) => <option key={phase} value={phase}>{name}</option>)}
+          <option value="all">{t('all_phases')}</option>
+          {(Object.keys(phases) as Phase[]).map(phase => <option key={phase} value={phase}>{t(phaseKeyMap[phase])}</option>)}
         </select>
         <ChevronDown size={16} aria-hidden/>
       </label>
-      <button type="submit">Search</button>
+      <button type="submit">{t('search_btn')}</button>
     </form>
     <div className="library-help">
-      <p>Local search matches all keywords and ranks results within each phase using TF-IDF. Omit personal details.</p>
-      {(filters.phase !== 'all' || filters.query || input) && <button onClick={reset}>Clear filters</button>}
+      <p>{t('library_help')}</p>
+      {(filters.phase !== 'all' || filters.query || input) && <button onClick={reset}>{t('clear_filters')}</button>}
     </div>
     <RegistryProvider>
     {error ? <div className="empty" role="alert">

@@ -10,6 +10,7 @@ import { Library } from './Library'
 import { Lab } from './Lab'
 import { Mechanisms } from './Mechanisms'
 import { Fibers } from './Fibers'
+import { LangProvider, useLang, type MessageKey } from './i18n'
 import { readEvidence, type Study } from './evidence'
 
 function SourceLink({ study }: { study: Study }) {
@@ -20,6 +21,7 @@ function SourceLink({ study }: { study: Study }) {
 }
 
 function ResponseChart({ study, drug }: { study: Study, drug: string }) {
+  const { t } = useLang()
   const hasResponse = study.arms.some(a => a.response_pct !== null)
   const hasYmrs = study.arms.some(a => a.ymrs_change !== null)
   const [change, setChange] = useState(!hasResponse && hasYmrs)
@@ -36,16 +38,16 @@ function ResponseChart({ study, drug }: { study: Study, drug: string }) {
   const ticks = Array.from({ length: 5 }, (_, i) => low + i * (high - low) / 4)
   return <section className="chart" aria-label="Outcomes">
     <div className="chart-head">
-      <h2>Day {study.day} outcomes</h2>
+      <h2>{t('day_outcomes')}</h2>
       <div className="switch" role="group" aria-label="Measure">
-        <button aria-pressed={!change} onClick={() => setChange(false)}>Response</button>
-        <button aria-pressed={change} onClick={() => setChange(true)}>YMRS change</button>
+        <button aria-pressed={!change} onClick={() => setChange(false)}>{t('measure_response')}</button>
+        <button aria-pressed={change} onClick={() => setChange(true)}>{t('measure_ymrs')}</button>
       </div>
     </div>
     <figure>
-      <figcaption>{change ? 'Mean change in Young Mania Rating Scale score from baseline' : 'Participants meeting the trial’s response criterion'}</figcaption>
+      <figcaption>{change ? t('caption_ymrs') : t('caption_response')}</figcaption>
       {study.arms.every(a => a[metric] === null)
-        ? <p className="blank">No values for this measure in the extracted abstract data.</p>
+        ? <p className="blank">{t('no_values_measure')}</p>
         : <table className="bars">
           <thead><tr>
             <th scope="col"><span className="sr">Trial arm</span></th>
@@ -58,13 +60,13 @@ function ResponseChart({ study, drug }: { study: Study, drug: string }) {
           <tbody>{study.arms.map(arm => {
             const value = arm[metric]
             return <tr key={arm.drug} className={arm.drug === drug ? 'focused' : ''}>
-              <th scope="row">{arm.drug}<small>{arm.randomized === null ? 'n unavailable' : 'n = ' + arm.randomized}</small></th>
+              <th scope="row">{arm.drug}<small>{arm.randomized === null ? t('n_unavailable') : 'n = ' + arm.randomized}</small></th>
               <td className="track" aria-hidden>
                 {ticks.map(v => <i key={v} style={{left: position(v) + '%'}} />)}
                 {value !== null && <div className={arm.drug.toLowerCase() === 'placebo' ? 'bar placebo' : 'bar'}
                   style={{left: position(Math.min(value, 0)) + '%', width: Math.abs(position(value) - position(0)) + '%'}} />}
               </td>
-              <td className="number">{value === null ? <span className="missing">No data</span>
+              <td className="number">{value === null ? <span className="missing">{t('no_data')}</span>
                 : change ? value : value + '%'}</td>
             </tr>
           })}</tbody>
@@ -72,13 +74,14 @@ function ResponseChart({ study, drug }: { study: Study, drug: string }) {
     </figure>
     <TrialContrasts study={study}/>
     <div className="caption">
-      <p>n is the number randomized to each arm. The number analyzed may differ.</p>
-      <p>Abstract estimates only. Confidence intervals are unavailable here. Missing values are never treated as zero.</p>
+      <p>{t('mania_cap_1')}</p>
+      <p>{t('mania_cap_2')}</p>
     </div>
   </section>
 }
 
 function Explorer({ studies }: { studies: Study[] }) {
+  const { t } = useLang()
   const [drug, setDrug] = useState('')
   const [pmid, setPmid] = useState(studies[0].pmid)
   const drugs = [...new Set(studies.flatMap(row => row.arms.map(arm => arm.drug)))].sort()
@@ -87,13 +90,13 @@ function Explorer({ studies }: { studies: Study[] }) {
   return <>
     <div className="filters">
       <label className="select">
-        <select aria-label="Drug in trial" value={drug} onChange={e => setDrug(e.target.value)}>
-          <option value="">All drugs</option>
+        <select aria-label={t('drug_in_trial')} value={drug} onChange={e => setDrug(e.target.value)}>
+          <option value="">{t('all_drugs')}</option>
           {drugs.map(name => <option key={name}>{name}</option>)}
         </select>
         <ChevronDown size={16} aria-hidden />
       </label>
-      <div className="trials" role="group" aria-label="Select trial">
+      <div className="trials" role="group" aria-label={t('select_trial')}>
         {matches.map(row => <button key={row.pmid} aria-pressed={selected.pmid === row.pmid}
           onClick={() => setPmid(row.pmid)}>{row.label} ({row.year})</button>)}
       </div>
@@ -101,12 +104,12 @@ function Explorer({ studies }: { studies: Study[] }) {
     <div className="paper" aria-live="polite">
       <ResponseChart study={selected} drug={drug}/>
       <aside>
-        <div className="source-head"><h2>Trial record</h2><SourceLink study={selected}/></div>
+        <div className="source-head"><h2>{t('trial_record')}</h2><SourceLink study={selected}/></div>
         <h3>{selected.title}</h3>
         <dl>
-          <dt>Population</dt><dd>{selected.population}</dd>
-          <dt>Primary outcome</dt><dd>{selected.outcome}</dd>
-          {selected.notes && <><dt>Interpretation</dt><dd>{selected.notes}</dd></>}
+          <dt>{t('population')}</dt><dd>{selected.population}</dd>
+          <dt>{t('primary_outcome')}</dt><dd>{selected.outcome}</dd>
+          {selected.notes && <><dt>{t('interpretation')}</dt><dd>{selected.notes}</dd></>}
         </dl>
       </aside>
     </div>
@@ -114,9 +117,10 @@ function Explorer({ studies }: { studies: Study[] }) {
 }
 
 function Sources({ studies, browse }: {studies: Study[], browse: () => void}) {
+  const { t } = useLang()
   return <section className="sources">
-    <h2>Source abstracts</h2>
-    <p className="other-phases">These records supply the acute mania charts. <button onClick={browse}>Browse sources for all phases</button></p>
+    <h2>{t('sources_heading')}</h2>
+    <p className="other-phases">{t('sources_intro')} <button onClick={browse}>{t('browse_all_phases')}</button></p>
     {studies.map(study => <article key={study.pmid}>
       <div><span>{study.label} ({study.year})</span><h3>{study.title}</h3></div>
       <SourceLink study={study} />
@@ -125,42 +129,53 @@ function Sources({ studies, browse }: {studies: Study[], browse: () => void}) {
 }
 
 function Methods() {
+  const { t } = useLang()
   return <section className="methods">
-    <h2>Reading the evidence</h2>
-    <h3>Scope and selection</h3>
-    <p>The trial explorer covers selected acute mania trials. The evidence library also covers bipolar depression and maintenance. Neither view is a systematic review. In the explorer, choose a drug to find trials that include it. The chart retains every arm of the selected trial to preserve its context.</p>
-    <h3>Distinct outcomes</h3>
-    <p>Response is a percentage based on the trial’s criterion. The mean change in Young Mania Rating Scale (YMRS) score uses points. A negative change means the reported score fell from baseline.</p>
-    <h3>Limits on interpretation</h3>
-    <p>Compare groups within a single trial. Different trials can enroll different populations and use different analyses. The chart displays reported values without pooling, ranking treatments or reconstructing individual results.</p>
-    <p>Check the linked abstracts for methods and limitations. Independent clinical review is pending. This tool does not provide treatment recommendations.</p>
+    <h2>{t('methods_h2')}</h2>
+    <h3>{t('methods_scope_h')}</h3>
+    <p>{t('methods_scope_p')}</p>
+    <h3>{t('methods_outcomes_h')}</h3>
+    <p>{t('methods_outcomes_p')}</p>
+    <h3>{t('methods_limits_h')}</h3>
+    <p>{t('methods_limits_p1')}</p>
+    <p>{t('methods_limits_p2')}</p>
   </section>
 }
 
 const sections = ['Trial explorer', 'Evidence', 'Mechanisms', 'Sources', 'Methods', 'Lab'] as const
+type Section = typeof sections[number]
 type ExplorerPhase = 'mania' | 'depression' | 'maintenance'
 
-const phaseCovers: Record<ExplorerPhase, [string, string, string]> = {
-  mania: ['Bipolar I disorder', 'Acute mania', 'Explore 3-week treatment outcomes in acute mania trials.'],
-  depression: ['Bipolar depression', 'Bipolar depression', 'Explore MADRS depression score changes in acute bipolar depression trials.'],
-  maintenance: ['Long-term prevention', 'Maintenance', 'Explore time to mood episode intervention or relapse in maintenance trials.'],
+const sectionKeys: Record<Section, MessageKey> = {
+  'Trial explorer': 'nav_explorer',
+  Evidence: 'nav_evidence',
+  Mechanisms: 'nav_mechanisms',
+  Sources: 'nav_sources',
+  Methods: 'nav_methods',
+  Lab: 'nav_lab',
 }
 
-const phaseLabels: Record<ExplorerPhase, string> = {
-  mania: 'Acute mania',
-  depression: 'Bipolar depression',
-  maintenance: 'Maintenance',
+const phaseCoverKeys: Record<ExplorerPhase, [MessageKey, MessageKey, MessageKey]> = {
+  mania: ['kicker_mania', 'title_mania', 'intro_mania'],
+  depression: ['kicker_depression', 'title_depression', 'intro_depression'],
+  maintenance: ['kicker_maintenance', 'title_maintenance', 'intro_maintenance'],
 }
 
-const covers = {
-  'Trial explorer': ['Acute mania', 'Explore treatment outcomes in acute mania trials.'],
-  Mechanisms: ['Mechanisms', 'Explore pharmacology, neurobiology and the limits of each study.'],
-  Sources: ['Explorer sources', 'Check the publications behind the acute mania charts.'],
-  Methods: ['Methods', 'Understand how to interpret the reported outcomes.'],
+const phaseLabelKeys: Record<ExplorerPhase, MessageKey> = {
+  mania: 'title_mania',
+  depression: 'title_depression',
+  maintenance: 'title_maintenance',
+}
+
+const sectionCoverKeys: Record<'Mechanisms' | 'Sources' | 'Methods', [MessageKey, MessageKey]> = {
+  Mechanisms: ['title_mechanisms', 'intro_mechanisms'],
+  Sources: ['title_sources', 'intro_sources'],
+  Methods: ['title_methods', 'intro_methods'],
 }
 
 function App() {
-  const [section, setSection] = useState<typeof sections[number]>(sections[0])
+  const { lang, setLang, t } = useLang()
+  const [section, setSection] = useState<Section>('Trial explorer')
   const [explorerPhase, setExplorerPhase] = useState<ExplorerPhase>('mania')
   const [light, setLight] = useState(() => localStorage.getItem('np-theme') === 'light')
   const [attempt, setAttempt] = useState(0)
@@ -184,51 +199,57 @@ function App() {
         <div className="brand"><img src="/mark.svg" alt="" width="37" height="37"/>NeuroPolar</div>
         <nav aria-label="Workspace">
           {sections.map(name => <button key={name} aria-current={section === name ? 'page' : undefined}
-            onClick={() => setSection(name)}>{name}</button>)}
+            onClick={() => setSection(name)}>{t(sectionKeys[name])}</button>)}
         </nav>
-        <button className="theme" aria-label={light ? 'Use dark mode' : 'Use light mode'} onClick={() => setLight(!light)}>
-          {light ? <Moon size={19}/> : <Sun size={19}/>}
-        </button>
+        <div className="controls-right">
+          <div className="lang-toggle" role="group" aria-label={t('lang_label')}>
+            <button aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
+            <button aria-pressed={lang === 'pt'} onClick={() => setLang('pt')}>PT-BR</button>
+          </div>
+          <button className="theme" aria-label={light ? t('theme_to_dark') : t('theme_to_light')} onClick={() => setLight(!light)}>
+            {light ? <Moon size={19}/> : <Sun size={19}/>}
+          </button>
+        </div>
       </div>
     </header>
     <main className="page">
-      {section === 'Evidence' ? <Library/> : section === 'Lab' ? <><h1 className="lab-title">Data &amp; model lab</h1><Lab/></> : <>
+      {section === 'Evidence' ? <Library/> : section === 'Lab' ? <><h1 className="lab-title">{t('title_lab')}</h1><Lab/></> : <>
       <div className="cover">
         <div>
-          <p className="kicker">{section === 'Trial explorer' ? phaseCovers[explorerPhase][0] : 'Bipolar disorder'}</p>
-          <h1>{section === 'Trial explorer' ? phaseCovers[explorerPhase][1] : covers[section][0]}</h1>
-          <p className="intro">{section === 'Trial explorer' ? phaseCovers[explorerPhase][2] : covers[section][1]}</p>
+          <p className="kicker">{section === 'Trial explorer' ? t(phaseCoverKeys[explorerPhase][0]) : t('kicker_disorder')}</p>
+          <h1>{section === 'Trial explorer' ? t(phaseCoverKeys[explorerPhase][1]) : t(sectionCoverKeys[section][0])}</h1>
+          <p className="intro">{section === 'Trial explorer' ? t(phaseCoverKeys[explorerPhase][2]) : t(sectionCoverKeys[section][1])}</p>
         </div>
         <Fibers/>
       </div>
-      <div className="notice"><CircleAlert size={16} aria-hidden/>Research preview. Independent clinical review is pending.</div>
+      <div className="notice"><CircleAlert size={16} aria-hidden/>{t('notice')}</div>
       </>}
       {section === 'Methods' && <Methods/>}
       {section === 'Mechanisms' && <Mechanisms/>}
       {section === 'Trial explorer' && <div className="phase-bar">
         <div className="switch" role="group" aria-label="Treatment phase">
-          {(Object.keys(phaseLabels) as ExplorerPhase[]).map(p => <button key={p}
+          {(Object.keys(phaseLabelKeys) as ExplorerPhase[]).map(p => <button key={p}
             aria-pressed={explorerPhase === p} onClick={() => setExplorerPhase(p)}>
-            {phaseLabels[p]}
+            {t(phaseLabelKeys[p])}
           </button>)}
         </div>
-        <span className="phase-hint">Each phase uses its own clinical scale and time window.</span>
+        <span className="phase-hint">{t('phase_hint')}</span>
       </div>}
       {section === 'Trial explorer' && explorerPhase !== 'mania' && <PhaseExplorer key={explorerPhase} phase={explorerPhase}/>}
       <div hidden={(section !== 'Trial explorer' || explorerPhase !== 'mania') && section !== 'Sources'}>
       {error || studies?.length === 0
         ? <section role="alert" className="empty">
           <p>{error || 'No trials are available. Check the evidence dataset and reload.'}</p>
-          <button onClick={() => {setError(''); setStudies(undefined); setAttempt(attempt + 1)}}><RotateCw size={15} />Retry</button>
+          <button onClick={() => {setError(''); setStudies(undefined); setAttempt(attempt + 1)}}><RotateCw size={15} />{t('retry')}</button>
         </section>
-        : !studies ? <p role="status">Loading trial records…</p> : <>
+        : !studies ? <p role="status">{t('loading_trials')}</p> : <>
           {section === 'Trial explorer' && explorerPhase === 'mania' && <Explorer studies={studies}/>}
           {section === 'Sources' && <Sources studies={studies} browse={() => setSection('Evidence')}/>}
         </>}
       </div>
     </main>
-    <footer className="page">For research only. No treatment recommendations.</footer>
+    <footer className="page">{t('footer')}</footer>
   </>
 }
 
-createRoot(document.getElementById('root')!).render(<App/>)
+createRoot(document.getElementById('root')!).render(<LangProvider><App/></LangProvider>)

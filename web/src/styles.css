@@ -237,6 +237,48 @@ footer { padding: 22px 0 36px; font-size: 13px; color: var(--subtle) }
 .phase-hint { font-size: 13px; color: var(--subtle) }
 .ref-line { background: var(--violet) !important; width: 2px !important; opacity: .75 }
 .ci-whisker { position: absolute; top: calc(50% - 1px); height: 2px; background: var(--ink); opacity: .85; border-inline: 2px solid var(--ink) }
+.controls-right { margin-left: auto; display: flex; align-items: center; gap: 10px }
+.controls-right .theme { margin-left: 0 }
+.lang-toggle { display: flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--section) }
+.lang-toggle button { font: 650 12px var(--mono); padding: 5px 10px; border-radius: 999px; color: var(--subtle) }
+.lang-toggle button[aria-pressed=true] { background: var(--line); color: var(--ink) }
+.pharm-map { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: clamp(18px, 2.2vw, 30px); margin-bottom: 18px }
+.pharm-map-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap }
+.pharm-map-head p { color: var(--subtle); font-size: 14px; margin-top: 6px; max-width: 74ch }
+.map-reset { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--blue); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px }
+.pharm-legend { display: flex; flex-wrap: wrap; gap: 18px; margin: 14px 0 10px; font-size: 12px; color: var(--subtle) }
+.pharm-legend span { display: inline-flex; align-items: center; gap: 8px }
+.pharm-legend .leg { display: inline-block; width: 24px; height: 0; border-top: 2.5px solid var(--teal) }
+.pharm-legend .leg.label { border-top-color: var(--blue); border-top-style: dashed }
+.pharm-legend .leg.preclinical { border-top-color: var(--violet); border-top-style: dotted }
+.pharm-svg-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch }
+.pharm-svg-wrap svg { width: 100%; min-width: 660px; height: auto; display: block }
+.pharm-svg-wrap .col-title { fill: var(--subtle); font: 700 12px var(--mono); letter-spacing: .04em; text-transform: uppercase }
+.map-edge { fill: none; stroke-width: 2; transition: opacity .18s ease }
+.map-edge.trial { stroke: var(--teal) }
+.map-edge.label { stroke: var(--blue); stroke-dasharray: 6 4 }
+.map-edge.preclinical { stroke: var(--violet); stroke-dasharray: 2 4 }
+.map-edge.active { opacity: .92; stroke-width: 2.4 }
+.map-edge.dim { opacity: .1 }
+.map-node { cursor: pointer; transition: opacity .18s ease }
+.map-node rect { fill: var(--section); stroke: var(--line); stroke-width: 1.25 }
+.map-node text { fill: var(--ink); font: 600 12.5px 'Manrope Variable', sans-serif; pointer-events: none }
+.map-node.on rect { stroke: var(--blue) }
+.map-node.phase.on rect { stroke: var(--teal) }
+.map-node.target.preclinical.on rect { stroke: var(--violet) }
+.map-node.selected rect { fill: color-mix(in srgb, var(--blue) 18%, var(--section)); stroke: var(--teal); stroke-width: 2 }
+.map-node.off { opacity: .34 }
+.map-node:hover rect { stroke: var(--teal) }
+.map-inspector { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 8px }
+.map-inspector p { color: var(--subtle); font-size: 14px; max-width: 78ch }
+.map-chips { display: flex; flex-wrap: wrap; gap: 8px }
+.map-chips button { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--section); color: var(--blue) }
+.molecule-card { display: flex; align-items: center; gap: 18px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); flex-wrap: wrap }
+.molecule-img { background: #fff; border-radius: 10px; padding: 8px; border: 1px solid var(--line); display: grid; place-items: center }
+.molecule-img img { display: block; width: 180px; height: auto }
+.molecule-card figcaption { margin: 0; display: grid; gap: 4px; font-size: 13px; color: var(--subtle) }
+.molecule-card strong { color: var(--ink); font-size: 14px }
+.molecule-card span { font-family: var(--mono); font-size: 12px }
 @media (max-width: 640px) {
   .phase-bar { flex-direction: column; align-items: stretch; gap: 8px }
 }
