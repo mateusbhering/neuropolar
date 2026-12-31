@@ -18,11 +18,14 @@ type Snapshot = { publications: Record<string, Link>, registrations: Record<stri
 
 // Publication totals remain separate from registration and analysis counts.
 // See docs/science/registry.md for source locations and the indirect match.
-const reviewed: Record<string, [string, number]> = {
-  '18835043': ['NCT00095511', 480],
-  '20122369': ['NCT00206141', 802],
-  '22054050': ['NCT00314184', 1226],
-  '24170180': ['NCT00868699', 505],
+const reviewed: Record<string, [string, number, string]> = {
+  '17107240': ['NCT00060905', 377, 'randomized'],
+  '18835043': ['NCT00095511', 480, 'randomized'],
+  '19014751': ['NCT00094549', 521, 'randomized'],
+  '20122369': ['NCT00206141', 802, 'randomized'],
+  '22054050': ['NCT00314184', 1226, 'randomized'],
+  '24170180': ['NCT00868699', 505, 'randomized'],
+  '26541814': ['NCT01396447', 571, 'in the intent-to-treat population'],
 }
 const Registry = createContext<Snapshot | null | undefined>(undefined)
 
@@ -61,10 +64,11 @@ function Details({pmid}: {pmid:string}) {
   if ((!indirect && !direct) || trial?.nct !== link.nct || typeof trial.protocol !== 'string'
     || typeof trial.has_results !== 'boolean'
     || (trial.enrollment !== null && !Number.isSafeInteger(trial.enrollment))) return unavailable
-  const randomized = reviewed[pmid][1]
+  const [, reportedCount, countLabel] = reviewed[pmid]
   const url = 'https://clinicaltrials.gov/study/' + link.nct
   const groups = trial.primary_groups && Object.values(trial.primary_groups)
-  const analyzed = trial.has_results && link.nct === 'NCT00868699' && groups?.length === 3
+  const expectedGroups: Record<string, number> = { NCT00868699: 3, NCT01396447: 4 }
+  const analyzed = trial.has_results && groups?.length === expectedGroups[link.nct]
     && groups.every(g => Number.isSafeInteger(g?.analyzed) && g.analyzed > 0)
     ? groups.reduce((sum,g) => sum + g.analyzed, 0) : null
   return <div className="registry-note">
@@ -79,8 +83,8 @@ function Details({pmid}: {pmid:string}) {
       ? 'A review associates this trial with the article. The registry cites it as background. PubMed supplies no NCT accession.'
       : 'The PubMed accession matches this registry record. The registry labels the reference ' + link.reference_type + '.'}</p>
     <p>Registry enrollment · {trial.enrollment ?? 'unknown'} ({trial.enrollment_type?.toLowerCase() ?? 'type unspecified'}).
-      {' '}The article reports {randomized} randomized.
-      {trial.enrollment !== null && trial.enrollment !== randomized && ' The difference remains unresolved.'}
+      {' '}The article reports {reportedCount} {countLabel}.
+      {trial.enrollment !== null && trial.enrollment !== reportedCount && ' The difference remains unresolved.'}
       {analyzed !== null && ' The primary analysis included ' + analyzed + ' participants.'}</p>
     {!trial.has_results && <p>No posted results in this registry snapshot.</p>}
   </div>

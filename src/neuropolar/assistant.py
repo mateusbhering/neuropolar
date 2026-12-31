@@ -60,7 +60,6 @@ TOPICS = {
     "intervencao": "intervention",
     "recurrence": "recurrence",
     "relapse": "recurrence",
-    "hr": "recurrence",
 }
 TIME = {
     "day21": {"mania"},
@@ -134,6 +133,8 @@ def answer(request: Question, evidence: Evidence) -> Answer:
         identifiers.update(key for key, values in TIME.items() if values & identifiers)
         if entry.pmid == "20122369":
             identifiers.add("embolden")
+        if entry.metric_type == "hazard_ratio":
+            identifiers.add("hr")
 
         # Every constraint must apply to one endpoint in one paper.
         for topic, excerpt in corpus[entry.pmid].excerpts.items():

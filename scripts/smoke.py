@@ -27,6 +27,9 @@ def main():
             raise RuntimeError("Unexpected comparisons")
         if get("/api/statistics") != json.loads(Path("reports/contrasts.json").read_text()):
             raise RuntimeError("Statistics report differs")
+        phase_payload = get("/api/phases")
+        if len(phase_payload["studies"]) != 6:
+            raise RuntimeError("Unexpected phase evidence count")
         if get("/api/registry") != json.loads(Path("data/curated/registry.json").read_text()):
             raise RuntimeError("Registry snapshot differs")
         found = web.post("/api/search", json={"query": "NCT00868699"}).raise_for_status().json()

@@ -59,10 +59,10 @@
       "locator": "Abstract, Method and Results, week 6 primary MADRS analysis. NCT01396447.",
       "metric_type": "madrs_lsmd",
       "arms": [
-        {"label": "Cariprazine 0.75 mg/d", "drug": "Cariprazine", "randomized": 140, "value": null, "ci_low": null, "ci_high": null, "secondary_pct": null},
-        {"label": "Cariprazine 1.5 mg/d", "drug": "Cariprazine", "randomized": 145, "value": -4.0, "ci_low": -6.3, "ci_high": -1.6, "secondary_pct": null},
-        {"label": "Cariprazine 3.0 mg/d", "drug": "Cariprazine", "randomized": 145, "value": -2.5, "ci_low": -4.9, "ci_high": -0.1, "secondary_pct": null},
-        {"label": "Placebo (reference)", "drug": "Placebo", "randomized": 141, "value": 0.0, "ci_low": null, "ci_high": null, "secondary_pct": null}
+        {"label": "Cariprazine 0.75 mg/d", "drug": "Cariprazine", "randomized": null, "value": null, "ci_low": null, "ci_high": null, "secondary_pct": null},
+        {"label": "Cariprazine 1.5 mg/d", "drug": "Cariprazine", "randomized": null, "value": -4.0, "ci_low": -6.3, "ci_high": -1.6, "secondary_pct": null},
+        {"label": "Cariprazine 3.0 mg/d", "drug": "Cariprazine", "randomized": null, "value": -2.5, "ci_low": -4.9, "ci_high": -0.1, "secondary_pct": null},
+        {"label": "Placebo (reference)", "drug": "Placebo", "randomized": null, "value": 0.0, "ci_low": null, "ci_high": null, "secondary_pct": null}
       ]
     },
     {
@@ -81,9 +81,9 @@
       "locator": "Abstract, Method and Results, first sentence of Results on intervention for any mood episode.",
       "metric_type": "median_days",
       "arms": [
-        {"label": "Lamotrigine", "drug": "Lamotrigine", "randomized": null, "value": 200.0, "ci_low": null, "ci_high": null, "secondary_pct": null},
-        {"label": "Lithium", "drug": "Lithium", "randomized": null, "value": 170.0, "ci_low": null, "ci_high": null, "secondary_pct": null},
-        {"label": "Placebo", "drug": "Placebo", "randomized": null, "value": 93.0, "ci_low": null, "ci_high": null, "secondary_pct": null}
+        {"label": "Lamotrigine", "drug": "Lamotrigine", "randomized": 221, "value": 200.0, "ci_low": null, "ci_high": null, "secondary_pct": null},
+        {"label": "Lithium", "drug": "Lithium", "randomized": 121, "value": 170.0, "ci_low": null, "ci_high": null, "secondary_pct": null},
+        {"label": "Placebo", "drug": "Placebo", "randomized": 121, "value": 93.0, "ci_low": null, "ci_high": null, "secondary_pct": null}
       ]
     },
     {

@@ -33,15 +33,15 @@ EXTRACTED_PHASES = {
         "Placebo": (170, -10.7, None, None, None),
     },
     "26541814": {
-        "Cariprazine 0.75 mg/d": (140, None, None, None, None),
-        "Cariprazine 1.5 mg/d": (145, -4.0, -6.3, -1.6, None),
-        "Cariprazine 3.0 mg/d": (145, -2.5, -4.9, -0.1, None),
-        "Placebo (reference)": (141, 0.0, None, None, None),
+        "Cariprazine 0.75 mg/d": (None, None, None, None, None),
+        "Cariprazine 1.5 mg/d": (None, -4.0, -6.3, -1.6, None),
+        "Cariprazine 3.0 mg/d": (None, -2.5, -4.9, -0.1, None),
+        "Placebo (reference)": (None, 0.0, None, None, None),
     },
     "14628976": {
-        "Lamotrigine": (None, 200.0, None, None, None),
-        "Lithium": (None, 170.0, None, None, None),
-        "Placebo": (None, 93.0, None, None, None),
+        "Lamotrigine": (221, 200.0, None, None, None),
+        "Lithium": (121, 170.0, None, None, None),
+        "Placebo": (121, 93.0, None, None, None),
     },
     "22054050": {
         "Quetiapine (continued)": (None, 0.29, 0.23, 0.38, None),

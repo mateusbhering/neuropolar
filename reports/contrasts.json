@@ -1,5 +1,5 @@
 {
-  "revision": "3a29f08bf79d2a734a361991645b6cd5f7d5984874d2760d26c7739d6b7debc3",
+  "revision": "51c835e81a680f00e7a88427bfb09f7ae62524eba0b165711606120339acd58b",
   "method": "Active arm minus its own placebo in percentage points or YMRS points. Response ratio divides the two reported percentages. Lower YMRS change means a larger score reduction.",
   "limitations": "Rounded abstract values only. Exact response counts, thresholds and uncertainty estimates are unavailable here. No pooling or ranking. Clinical and statistical review pending.",
   "contrasts": [

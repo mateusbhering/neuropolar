@@ -55,7 +55,7 @@
       "label": "Bowden et al.",
       "year": 2006,
       "population": "377 hospitalized patients with acute mania",
-      "outcome": "Mania Rating Scale (MRS) — ≥50% improvement response at day 21 (distinct from YMRS)",
+      "outcome": "Mean change from baseline on the Mania Rating Scale (MRS, distinct from YMRS; abstract omits arm means and reports ≥50% MRS response)",
       "day": 21,
       "notes": "Day 21 response defined as ≥50% improvement from baseline on the Mania Rating Scale (MRS), not YMRS. Divalproex extended-release (ER) was evaluated. The abstract omits numerical mean MRS score changes.",
       "arms": [
@@ -70,7 +70,7 @@
       "label": "Weisler et al.",
       "year": 2004,
       "population": "204 patients with DSM-IV bipolar disorder experiencing manic or mixed episodes",
-      "outcome": "Young Mania Rating Scale (YMRS) — ≥50% decrease responder rate at week 3",
+      "outcome": "Mean change in Young Mania Rating Scale (YMRS) score (abstract omits arm means and reports ≥50% YMRS responder rate)",
       "day": 21,
       "notes": "Week 3 last-observation-carried-forward responder rate (≥50% YMRS decrease) with extended-release carbamazepine capsules (ERC-CBZ). The abstract omits numerical mean YMRS score changes.",
       "arms": [
@@ -85,7 +85,7 @@
       "label": "Sachs et al.",
       "year": 2015,
       "population": "312 patients with acute mania in bipolar I disorder",
-      "outcome": "Young Mania Rating Scale (YMRS) — ≥50% improvement response at week 3",
+      "outcome": "Mean change from baseline to week 3 in Young Mania Rating Scale (YMRS) total score (abstract omits arm means and reports ≥50% YMRS response)",
       "day": 21,
       "notes": "Week 3 response defined as ≥50% YMRS improvement with cariprazine 3–12 mg/day. The abstract omits numerical mean YMRS score changes (reporting P = 0.0004 versus placebo).",
       "arms": [

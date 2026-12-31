@@ -52,7 +52,11 @@ test('mechanism claims cite the bibliography and distinguish lab results from cl
   await expect(page.getByText(/cannot by itself predict/)).toBeVisible()
   await page.screenshot({path: info.outputPath('mechanisms.png'), fullPage:true})
   const urls = new Set<string>()
-  for (const name of ['Lithium', 'Aripiprazole', 'Quetiapine', 'Lamotrigine', 'Lurasidone']) {
+  const names = [
+    'Lithium', 'Aripiprazole', 'Quetiapine', 'Lamotrigine', 'Lurasidone',
+    'Divalproex', 'Olanzapine', 'Carbamazepine', 'Cariprazine',
+  ]
+  for (const name of names) {
     await page.getByRole('button', {name, exact:true}).click()
     await expect(page.getByRole('heading', {name:'Human trial'})).toBeVisible()
     if (name !== 'Lithium') {
@@ -67,9 +71,72 @@ test('mechanism claims cite the bibliography and distinguish lab results from cl
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
-  expect(urls.size).toBe(11)
+  expect(urls.size).toBe(19)
   await page.getByRole('button', {name:'Trial explorer'}).click()
   await expect(page.getByRole('table')).toBeVisible()
+})
+
+test('switch Trial Explorer across acute mania, bipolar depression and maintenance phases', async ({page}, info) => {
+  const phasesRaw = JSON.parse(readFileSync('../data/curated/phases.json', 'utf8')).studies
+  const phaseStudies = phasesRaw.map((s: {
+    metric_type: string
+    arms: Array<{label: string, drug: string, value: number | null, ci_low: number | null, ci_high: number | null, secondary_pct: number | null}>
+  }) => {
+    const control = s.arms.find(a => a.drug.toLowerCase() === 'placebo')!
+    const contrasts = s.arms.filter(a => a !== control).map(a => ({
+      label: a.label,
+      drug: a.drug,
+      value: a.value,
+      placebo_value: s.metric_type === 'madrs_lsmd' ? 0.0 : s.metric_type === 'hazard_ratio' ? 1.0 : control.value,
+      difference: s.metric_type === 'madrs_lsmd' ? a.value
+        : s.metric_type === 'hazard_ratio' ? null
+        : a.value === null || control.value === null ? null : Math.round((a.value - control.value) * 1e6) / 1e6,
+      ci_low: a.ci_low,
+      ci_high: a.ci_high,
+      secondary_pct: a.secondary_pct,
+      placebo_secondary_pct: control.secondary_pct,
+      secondary_difference_pp: a.secondary_pct === null || control.secondary_pct === null
+        ? null : Math.round((a.secondary_pct - control.secondary_pct) * 1e6) / 1e6,
+    }))
+    return {...s, contrasts}
+  })
+  await page.route('**/api/evidence', route => route.fulfill({json: data}))
+  await page.route('**/api/phases', route => route.fulfill({json: {revision: 'rev', studies: phaseStudies}}))
+  await page.goto('/')
+  // New mania trials appear in Acute mania
+  await page.getByLabel('Drug in trial').selectOption('Divalproex')
+  await page.getByRole('button', {name: /Bowden et al\. \(2006\)/}).click()
+  await expect(page.getByRole('table')).toContainText('48%')
+  await page.getByRole('button', {name: /Tohen et al\. \(2008\)/}).click()
+  await expect(page.getByRole('table')).toContainText('-9.4')
+  await expect(page.getByRole('row', {name: /Divalproex/})).toContainText('No data')
+  // Switch to Bipolar depression -> Lurasidone and Cariprazine
+  await page.getByRole('button', {name: 'Bipolar depression'}).click()
+  await expect(page.getByRole('heading', {name: 'Bipolar depression', exact: true})).toBeVisible()
+  await page.getByRole('button', {name: /Loebel/}).click()
+  await expect(page.getByRole('table')).toContainText('-15.4')
+  await page.getByText('Compare with placebo').click()
+  await expect(page.getByRole('table', {name: /Placebo comparisons for Loebel/})).toContainText('-4.7')
+  await page.getByRole('button', {name: /Durgam/}).click()
+  await expect(page.locator('table.bars')).toContainText('-4.0 (-6.3, -1.6)')
+  await expect(page.getByRole('table', {name: /Placebo comparisons for Durgam/})).toContainText('-6.3 to -1.6')
+  await page.screenshot({path: info.outputPath('depression.png'), fullPage: true})
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  // Filter to Lurasidone, then switch directly to Maintenance (regression: must not crash)
+  await page.getByLabel('Drug in trial').selectOption('Lurasidone')
+  await page.getByRole('button', {name: 'Maintenance'}).click()
+  await expect(page.getByRole('heading', {name: 'Maintenance', exact: true})).toBeVisible()
+  await page.getByRole('button', {name: /Calabrese/}).click()
+  await expect(page.locator('table.bars')).toContainText('200 d')
+  await expect(page.locator('table.bars')).toContainText('n = 221')
+  await page.getByRole('button', {name: /Weisler/}).click()
+  await expect(page.locator('table.bars')).toContainText('0.29 (0.23–0.38)')
+  await page.getByRole('button', {name: /Tohen et al\. \(2006\)/}).click()
+  await expect(page.locator('table.bars')).toContainText('174 d')
+  await page.getByRole('button', {name: 'Relapse rate'}).click()
+  await expect(page.locator('table.bars')).toContainText('46.7%')
+  await page.screenshot({path: info.outputPath('maintenance.png'), fullPage: true})
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
 test('lab separates trial data from screening and recovers from inconsistent reports', async ({page}, info) => {

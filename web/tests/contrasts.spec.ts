@@ -24,7 +24,7 @@ test('load comparisons on demand and keep each drug with its own placebo', async
   await expect(keck).toContainText('-3.6')
   await expect(keck).not.toContainText('Quetiapine')
   await page.screenshot({path:info.outputPath('contrasts.png'),fullPage:true})
-  await page.getByRole('button',{name:/Bowden/}).click()
+  await page.getByRole('button',{name:/Bowden et al\. \(2005\)/}).click()
   const bowden = page.getByRole('table', { name:/Placebo comparisons for Bowden/ })
   await expect(bowden).toContainText('+25.9')
   await expect(bowden).toContainText('-7.9')

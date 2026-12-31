@@ -1,6 +1,6 @@
 # NeuroPolar
 
-Explore six selected trials across [acute mania](docs/science/README.md), [bipolar depression and maintenance](docs/science/phases.md). Trace outcomes to the publications, examine the [pharmacology of five drugs](docs/science/references.md) and inspect [selected safety observations](docs/science/safety.md). A separate [machine learning experiment](docs/screening.md) prioritizes publications for human review.
+Explore twelve selected trials across [acute mania](docs/science/README.md), [bipolar depression and maintenance](docs/science/phases.md). Trace outcomes to the publications, examine the [pharmacology of nine drugs](docs/science/references.md) and inspect [selected safety observations](docs/science/safety.md). A separate [machine learning experiment](docs/screening.md) prioritizes publications for human review.
 
 **Research preview · Human clinical and statistical review pending.** This pilot offers no treatment advice or individual response prediction. It does not establish a ranking of drugs.
 
@@ -10,7 +10,7 @@ With the local stack running, visit [NeuroPolar](http://127.0.0.1:8000/) or [the
 
 | View | What to try |
 | --- | --- |
-| Trial explorer | Select quetiapine and switch from the reported response percentage to mean change in YMRS points. Open **Compare with placebo** and check which lithium values are missing. |
+| Trial explorer | Switch between **Acute mania**, **Bipolar depression** and **Maintenance**, filter by drug (including lithium, aripiprazole, quetiapine, lamotrigine, lurasidone, divalproex, olanzapine, carbamazepine and cariprazine) and open **Compare with placebo**. |
 | Evidence | Filter by Maintenance and search for lithium. Open a study to check the population, outcomes, safety notes and registration. Clear the filter and try NCT00868699. |
 | Mechanisms | Open lithium to compare enzyme research, cultured neurons and human trial evidence. Each section links to its source. |
 | Sources | Open either mania abstract or continue to the library for all six studies. |

@@ -29,9 +29,14 @@ type Answer = {
 }
 type Query = { question: string, phase: Phase | 'all' }
 
+const missingNotes: Record<string, [string, string]> = {
+  '15669897': ['Bowden et al.', 'does not report numerical day-21 lithium outcomes in the abstract.'],
+  '19014751': ['Tohen et al.', 'does not report numerical week-3 divalproex YMRS outcomes in the abstract.'],
+}
+
 function verified(data: Answer, phase: Query['phase']) {
   if (!Array.isArray(data?.findings) || !Array.isArray(data.missing_pmids)
-    || data.missing_pmids.some(id => id !== '15669897' || (phase !== 'all' && phase !== 'mania'))) return false
+    || data.missing_pmids.some(id => !Object.hasOwn(missingNotes, id) || (phase !== 'all' && phase !== 'mania'))) return false
   if (data.status !== 'evidence') {
     return Object.hasOwn(messages, data.status) && data.findings.length === 0
       && (data.status === 'missing') === Boolean(data.missing_pmids.length)
@@ -156,8 +161,8 @@ export function Research({browse}: {browse:(pmid:string)=>void}) {
         ? result.findings.length + (result.findings.length === 1 ? ' cited finding' : ' cited findings') + ' · Compare groups within each study only.'
         : messages[result.status]}</p>
       {result.missing_pmids.map(id => <p className="finding-gap" key={id}>
-        <a href={'https://pubmed.ncbi.nlm.nih.gov/'+id+'/#abstract'} target="_blank" rel="noopener noreferrer">Bowden et al. · PMID {id}</a>
-        {' '}does not report numerical day-21 lithium outcomes in the abstract.
+        <a href={'https://pubmed.ncbi.nlm.nih.gov/'+id+'/#abstract'} target="_blank" rel="noopener noreferrer">{missingNotes[id][0]} · PMID {id}</a>
+        {' '}{missingNotes[id][1]}
       </p>)}
       {result.findings.map(f=><CitedResult key={f.pmid+f.topic} item={f} browse={browse}/>)}
     </div>}

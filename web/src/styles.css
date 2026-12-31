@@ -233,3 +233,10 @@ footer { padding: 22px 0 36px; font-size: 13px; color: var(--subtle) }
   .trial-contrasts th, .trial-contrasts td, .trial-contrasts th small { font-size: 12px }
   .trial-contrasts th:first-child { width: 36% }
 }
+.phase-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px }
+.phase-hint { font-size: 13px; color: var(--subtle) }
+.ref-line { background: var(--violet) !important; width: 2px !important; opacity: .75 }
+.ci-whisker { position: absolute; top: calc(50% - 1px); height: 2px; background: var(--ink); opacity: .85; border-inline: 2px solid var(--ink) }
+@media (max-width: 640px) {
+  .phase-bar { flex-direction: column; align-items: stretch; gap: 8px }
+}

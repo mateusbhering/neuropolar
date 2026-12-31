@@ -1,11 +1,11 @@
 {
-  "evaluation_sha256": "143abc46a6fef5c1cfa3cfa5df8884837524b981d30220402f5b9bf30da1f68e",
+  "evaluation_sha256": "89a9651f6c53b8e5bacefb64619279dfe302e5208c099c69408ddee63e144660",
   "passages_sha256": "c3f0b046fe2f886e1db0aa8baae3487835ffead9850287e1ed9409aea21f71fe",
-  "cases": 57,
-  "exact_status_and_citations": 57,
+  "cases": 58,
+  "exact_status_and_citations": 58,
   "failed_rows": [],
-  "expected_abstentions": 31,
-  "withheld_findings": 31,
+  "expected_abstentions": 32,
+  "withheld_findings": 32,
   "returned_findings": 32,
   "matching_excerpt_bindings": 32,
   "limitations": "Handwritten regression cases. No independent clinical or generalization assessment."

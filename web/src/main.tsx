@@ -5,6 +5,7 @@ import '@fontsource-variable/manrope/index.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import './styles.css'
 import { TrialContrasts } from './TrialContrasts'
+import { PhaseExplorer } from './PhaseExplorer'
 import { Library } from './Library'
 import { Lab } from './Lab'
 import { Mechanisms } from './Mechanisms'
@@ -19,7 +20,13 @@ function SourceLink({ study }: { study: Study }) {
 }
 
 function ResponseChart({ study, drug }: { study: Study, drug: string }) {
-  const [change, setChange] = useState(false)
+  const hasResponse = study.arms.some(a => a.response_pct !== null)
+  const hasYmrs = study.arms.some(a => a.ymrs_change !== null)
+  const [change, setChange] = useState(!hasResponse && hasYmrs)
+  useEffect(() => {
+    if (!hasResponse && hasYmrs) setChange(true)
+    else if (hasResponse && !hasYmrs) setChange(false)
+  }, [study.pmid, hasResponse, hasYmrs])
   const metric = change ? 'ymrs_change' : 'response_pct'
   const values = study.arms.map(arm => arm[metric] ?? 0)
   // Keep zero visible and preserve signs. Use a fixed scale for percentages.
@@ -131,6 +138,19 @@ function Methods() {
 }
 
 const sections = ['Trial explorer', 'Evidence', 'Mechanisms', 'Sources', 'Methods', 'Lab'] as const
+type ExplorerPhase = 'mania' | 'depression' | 'maintenance'
+
+const phaseCovers: Record<ExplorerPhase, [string, string, string]> = {
+  mania: ['Bipolar I disorder', 'Acute mania', 'Explore 3-week treatment outcomes in acute mania trials.'],
+  depression: ['Bipolar depression', 'Bipolar depression', 'Explore MADRS depression score changes in acute bipolar depression trials.'],
+  maintenance: ['Long-term prevention', 'Maintenance', 'Explore time to mood episode intervention or relapse in maintenance trials.'],
+}
+
+const phaseLabels: Record<ExplorerPhase, string> = {
+  mania: 'Acute mania',
+  depression: 'Bipolar depression',
+  maintenance: 'Maintenance',
+}
 
 const covers = {
   'Trial explorer': ['Acute mania', 'Explore treatment outcomes in acute mania trials.'],
@@ -141,6 +161,7 @@ const covers = {
 
 function App() {
   const [section, setSection] = useState<typeof sections[number]>(sections[0])
+  const [explorerPhase, setExplorerPhase] = useState<ExplorerPhase>('mania')
   const [light, setLight] = useState(() => localStorage.getItem('np-theme') === 'light')
   const [attempt, setAttempt] = useState(0)
   const [studies, setStudies] = useState<Study[]>()
@@ -174,9 +195,9 @@ function App() {
       {section === 'Evidence' ? <Library/> : section === 'Lab' ? <><h1 className="lab-title">Data &amp; model lab</h1><Lab/></> : <>
       <div className="cover">
         <div>
-          <p className="kicker">{section === 'Trial explorer' ? 'Bipolar I disorder' : 'Bipolar disorder'}</p>
-          <h1>{covers[section][0]}</h1>
-          <p className="intro">{covers[section][1]}</p>
+          <p className="kicker">{section === 'Trial explorer' ? phaseCovers[explorerPhase][0] : 'Bipolar disorder'}</p>
+          <h1>{section === 'Trial explorer' ? phaseCovers[explorerPhase][1] : covers[section][0]}</h1>
+          <p className="intro">{section === 'Trial explorer' ? phaseCovers[explorerPhase][2] : covers[section][1]}</p>
         </div>
         <Fibers/>
       </div>
@@ -184,14 +205,24 @@ function App() {
       </>}
       {section === 'Methods' && <Methods/>}
       {section === 'Mechanisms' && <Mechanisms/>}
-      <div hidden={section !== 'Trial explorer' && section !== 'Sources'}>
+      {section === 'Trial explorer' && <div className="phase-bar">
+        <div className="switch" role="group" aria-label="Treatment phase">
+          {(Object.keys(phaseLabels) as ExplorerPhase[]).map(p => <button key={p}
+            aria-pressed={explorerPhase === p} onClick={() => setExplorerPhase(p)}>
+            {phaseLabels[p]}
+          </button>)}
+        </div>
+        <span className="phase-hint">Each phase uses its own clinical scale and time window.</span>
+      </div>}
+      {section === 'Trial explorer' && explorerPhase !== 'mania' && <PhaseExplorer key={explorerPhase} phase={explorerPhase}/>}
+      <div hidden={(section !== 'Trial explorer' || explorerPhase !== 'mania') && section !== 'Sources'}>
       {error || studies?.length === 0
         ? <section role="alert" className="empty">
           <p>{error || 'No trials are available. Check the evidence dataset and reload.'}</p>
           <button onClick={() => {setError(''); setStudies(undefined); setAttempt(attempt + 1)}}><RotateCw size={15} />Retry</button>
         </section>
         : !studies ? <p role="status">Loading trial records…</p> : <>
-          <div hidden={section !== 'Trial explorer'}><Explorer studies={studies}/></div>
+          {section === 'Trial explorer' && explorerPhase === 'mania' && <Explorer studies={studies}/>}
           {section === 'Sources' && <Sources studies={studies} browse={() => setSection('Evidence')}/>}
         </>}
       </div>

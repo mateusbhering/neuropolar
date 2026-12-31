@@ -8,10 +8,18 @@ const sources = {
   lamotrigine: ['DailyMed §§12.1, 12.3', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d7e3572d-56fe-4727-2bb4-013ccca22678'],
   lurasidone: ['DailyMed §§12.1, 12.3', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=afad3051-9df2-4c54-9684-e8262a133af8'],
   bowden: ['Bowden et al. (2005)', 'https://pubmed.ncbi.nlm.nih.gov/15669897/'],
+  bowden2006: ['Bowden et al. (2006)', 'https://pubmed.ncbi.nlm.nih.gov/17107240/'],
   keck: ['Keck et al. (2009)', 'https://pubmed.ncbi.nlm.nih.gov/18835043/'],
+  tohen2008: ['Tohen et al. (2008)', 'https://pubmed.ncbi.nlm.nih.gov/19014751/'],
+  weisler2004: ['Weisler et al. (2004)', 'https://pubmed.ncbi.nlm.nih.gov/15119909/'],
+  durgam2016: ['Durgam et al. (2016)', 'https://pubmed.ncbi.nlm.nih.gov/26541814/'],
   lithium: ['DailyMed §§8.6, 12.1–12.3', 'https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=266b92c5-867a-d024-e063-6394a90a3875&type=display'],
   aripiprazole: ['DailyMed §§12.1–12.3', 'https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a280fe6a-18c7-48d1-bbfb-b6d7c7b58cf3'],
   quetiapine: ['DailyMed §§7.1, 12.1–12.3', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=da5c118f-404c-4453-aa10-a8656b1d7501'],
+  divalproex: ['DailyMed §§12.1, 12.3', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0dc024ce-efc8-4690-7cb5-639c728fccac'],
+  olanzapine: ['DailyMed §§12.1, 12.3', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b418946a-1ab4-4d89-a012-d94fc361a3c4'],
+  carbamazepine: ['DailyMed §§12.1, 12.3', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=be478f3c-40f6-47cc-8ab9-f420a9372b1c'],
+  cariprazine: ['DailyMed §§12.1, 12.3', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b5f7c65-aa2d-452a-b3db-bc85c06ff12f'],
   klein: ['Klein & Melton (1996)', 'https://pubmed.ncbi.nlm.nih.gov/8710892/'],
   mertens: ['Mertens et al. (2015)', 'https://pubmed.ncbi.nlm.nih.gov/26524527/'],
 } as const
@@ -25,7 +33,10 @@ function Cite({ source }: {source: Citation}) {
   </a>
 }
 
-const drugs = ['Lithium', 'Aripiprazole', 'Quetiapine', 'Lamotrigine', 'Lurasidone'] as const
+const drugs = [
+  'Lithium', 'Aripiprazole', 'Quetiapine', 'Lamotrigine', 'Lurasidone',
+  'Divalproex', 'Olanzapine', 'Carbamazepine', 'Cariprazine',
+] as const
 
 type Profile = {
   question: string
@@ -76,6 +87,38 @@ const profiles: Record<typeof drugs[number], Profile> = {
     action: 'The therapeutic mechanism remains uncertain. The US label proposes a role for antagonism at dopamine D₂ and serotonin 5-HT₂ receptors.',
     disposition: 'The liver extensively metabolizes quetiapine. CYP3A4 inhibitors can increase exposure and inducers can decrease it.',
     interpretation: 'Bowden and colleagues measured changes in manic symptoms at day 21. Their abstract reports no test of whether receptor activity mediated those changes.',
+  },
+  Divalproex: {
+    question: 'What is known about valproate’s mechanism in bipolar mania?',
+    label: 'divalproex',
+    trial: 'bowden2006',
+    action: 'The therapeutic mechanism remains uncertain. Divalproex sodium dissociates to the valproate ion in the gastrointestinal tract; the US label notes that its therapeutic mechanisms have not been established, though increased brain GABA concentrations have been suggested in epilepsy.',
+    disposition: 'Extended-release divalproex tablets show lower average bioavailability than equal total daily doses of delayed-release divalproex tablets.',
+    interpretation: 'Bowden and colleagues measured Mania Rating Scale (MRS) response at day 21 in hospitalized patients. That trial does not establish which cellular pathway accounted for symptom reduction.',
+  },
+  Olanzapine: {
+    question: 'Which receptors are proposed for olanzapine?',
+    label: 'olanzapine',
+    trial: 'tohen2008',
+    action: 'The therapeutic mechanism remains uncertain. The US label states the mechanism is unclear and proposes a combination of dopamine and serotonin 5-HT₂ receptor antagonism.',
+    disposition: 'Olanzapine undergoes extensive first-pass metabolism (roughly 40% before reaching systemic circulation), with a mean elimination half-life of about 30 hours (21 to 54 hours).',
+    interpretation: 'Tohen and colleagues measured week-3 YMRS change in mild to moderate mania. Their abstract does not test receptor occupancy or establish which pathway mediated clinical change.',
+  },
+  Carbamazepine: {
+    question: 'What is established about carbamazepine in bipolar mania?',
+    label: 'carbamazepine',
+    trial: 'weisler2004',
+    action: 'The therapeutic mechanism remains uncertain. The US label states that the mechanism of action of extended-release carbamazepine in acute manic or mixed episodes of bipolar disorder is unclear.',
+    disposition: 'Carbamazepine is primarily metabolized in the liver, with CYP3A4 as the major isoform forming carbamazepine-10,11-epoxide, and is about 76% bound to plasma proteins.',
+    interpretation: 'Weisler and colleagues measured week-3 YMRS responder rates with extended-release carbamazepine capsules. Clinical response does not identify the underlying molecular target.',
+  },
+  Cariprazine: {
+    question: 'How do cariprazine and its active metabolites behave?',
+    label: 'cariprazine',
+    trial: 'durgam2016',
+    action: 'The therapeutic mechanism remains uncertain. The US label describes the mechanism as unknown and proposes partial agonism at dopamine D₂ and serotonin 5-HT₁A receptors with antagonism at 5-HT₂A receptors.',
+    disposition: 'Activity is thought to involve cariprazine and two pharmacologically active metabolites, DCAR and DDCAR; mean half-lives are 2–4 days for cariprazine, 1–2 days for DCAR and roughly 1–3 weeks for DDCAR.',
+    interpretation: 'Durgam and colleagues measured week-6 MADRS differences versus placebo in bipolar I depression. The abstract does not test which receptor or metabolite accounted for the observed effect.',
   },
 }
 
