@@ -1,0 +1,128 @@
+"""Fetch public paper records and check curated values against the abstract sections."""
+
+import argparse
+import json
+from datetime import datetime, timezone
+from hashlib import sha256
+from pathlib import Path
+
+import httpx
+from defusedxml import ElementTree
+
+from .evidence import Evidence, snapshot
+
+CACHE = Path("data/raw/pubmed.xml")
+LOCK = Path("data/curated/source-lock.json")
+ENDPOINT = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
+
+
+def fetch(pmids: list[str]) -> bytes:
+    response = httpx.get(
+        ENDPOINT, params={"db": "pubmed", "id": ",".join(pmids), "retmode": "xml"}, timeout=45
+    )
+    response.raise_for_status()
+    return response.content
+
+
+def verify(raw: bytes, evidence: Evidence) -> dict:
+    records = {}
+    for article in ElementTree.fromstring(raw).findall("PubmedArticle"):
+        pmid = article.findtext("MedlineCitation/PMID")
+        if pmid in records:
+            raise ValueError("Duplicate PubMed record")
+        records[pmid] = article
+    if set(records) != {s.pmid for s in evidence.studies}:
+        raise ValueError("Unexpected or missing PubMed records")
+    results = {}
+    for study in evidence.studies:
+        article = records[study.pmid]
+        doi = article.findtext(".//ArticleId[@IdType='doi']", default="")
+        title = "".join(article.find(".//ArticleTitle").itertext())
+        if doi.lower() != study.doi.lower() or title != study.title:
+            raise ValueError(f"Publication mismatch for {study.pmid}")
+        if article.findtext(".//JournalIssue/PubDate/Year") != str(study.year):
+            raise ValueError(f"Publication year mismatch for {study.pmid}")
+        if (
+            any(
+                "retract" in (node.text or "").lower()
+                for node in article.findall(".//PublicationType")
+            )
+            or article.find(".//CommentsCorrections[@RefType='RetractionIn']") is not None
+        ):
+            raise ValueError(f"Retraction flag for {study.pmid}")
+        sections = {
+            x.get("NlmCategory"): " ".join("".join(x.itertext()).split())
+            for x in article.findall(".//AbstractText")
+        }
+        methods, findings = sections["METHODS"], sections["RESULTS"]
+        if not any(t in methods.lower() for t in ("day 21", "week 3")):
+            raise ValueError("Timepoint missing from abstract")
+        for arm in study.arms:
+            tokens = [arm.drug.lower()]
+            if arm.randomized is not None:
+                tokens.append(f"n={arm.randomized}")
+            if not all(t in methods.lower() for t in tokens):
+                raise ValueError(f"Missing arm information for {arm.drug}")
+            if arm.response_pct is not None and f"{arm.response_pct}%" not in findings:
+                raise ValueError(f"Missing percentage for {arm.drug}")
+            if arm.ymrs_change is not None and str(arm.ymrs_change) not in findings:
+                raise ValueError(f"Missing change for {arm.drug}")
+        results[study.pmid] = {
+            "url": f"https://pubmed.ncbi.nlm.nih.gov/{study.pmid}/",
+            "abstract_methods_sha256": sha256(methods.encode()).hexdigest(),
+            "abstract_results_sha256": sha256(findings.encode()).hexdigest(),
+        }
+    return results
+
+
+def check_lock():
+    hash_, evidence = snapshot()
+    lock = json.loads(LOCK.read_text())
+    if hash_ != lock["curated_sha256"] or set(lock["sources"]) != {
+        s.pmid for s in evidence.studies
+    }:
+        raise ValueError("Snapshot changed. Reconcile against the sources before loading.")
+    return hash_, evidence
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cached", action="store_true")
+    parser.add_argument(
+        "--initialize",
+        action="store_true",
+        help="Create the first lock after independent extraction",
+    )
+    args = parser.parse_args()
+    hash_, evidence = snapshot()
+    raw = CACHE.read_bytes() if args.cached else fetch(sorted(s.pmid for s in evidence.studies))
+    checks = verify(raw, evidence)
+    if args.initialize:
+        lock = {
+            "curated_sha256": hash_,
+            "sources": checks,
+            "review": "abstract-only, human review pending",
+        }
+        with LOCK.open("x") as f:
+            f.write(json.dumps(lock, indent=2) + "\n")
+    check_lock()
+    if checks != json.loads(LOCK.read_text())["sources"]:
+        raise ValueError("Source sections changed. Reconcile before use.")
+    if not args.cached:
+        CACHE.parent.mkdir(exist_ok=True, parents=True)
+        CACHE.write_bytes(raw)
+        CACHE.with_suffix(".json").write_text(
+            json.dumps(
+                {
+                    "retrieved": datetime.now(timezone.utc).isoformat(),
+                    "sha256": sha256(raw).hexdigest(),
+                    "pmids": sorted(checks),
+                },
+                indent=2,
+            )
+        )
+    print(f"{len(checks)} records matched. Section fingerprints and numeric presence only.")
+
+
+if __name__ == "__main__":
+    main()

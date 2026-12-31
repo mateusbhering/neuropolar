@@ -1,0 +1,16 @@
+{
+  "curated_sha256": "e09e33f4b6e2f548ec92a1c4cb5c7023abdbdc8d7de53118321e27826ad03642",
+  "sources": {
+    "18835043": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/18835043/",
+      "abstract_methods_sha256": "169c1719347e9044757d40a35e8054a286d9292fcc5a7c60907b78da5b349003",
+      "abstract_results_sha256": "d1188e2c670701cbbf8c0f10e3b7c763c832a04b09e6c1937316c7d94f32cc51"
+    },
+    "15669897": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/15669897/",
+      "abstract_methods_sha256": "493121d6f71806f756b08127c1a785e2c56ddeb28979b0db362ca3ad254932c6",
+      "abstract_results_sha256": "56743317bf6f95387c17bb244ec355f34ad1a6213baa6149385b0f12f68f5a68"
+    }
+  },
+  "review": "abstract-only, human review pending"
+}
