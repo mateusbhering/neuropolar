@@ -41,3 +41,11 @@ Cochrane Handbook for Systematic Reviews of Interventions. [Chapter 11. Undertak
 ## 10
 
 Cochrane Handbook for Systematic Reviews of Interventions. [Chapter 23. Including variants on randomized trials](https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-23). See section 23.3 on trials with multiple intervention groups.
+
+## 11
+
+DailyMed. [Lamictal (lamotrigine), US prescribing information](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d7e3572d-56fe-4727-2bb4-013ccca22678). Revised October 2025. Section 12.1 distinguishes the sodium channel hypothesis in laboratory studies from the unknown mechanism in bipolar disorder. Section 12.3 describes glucuronidation.
+
+## 12
+
+DailyMed. [Latuda (lurasidone hydrochloride), US prescribing information](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=afad3051-9df2-4c54-9684-e8262a133af8). Revised January 2025. Section 12.1 describes proposed dopamine and serotonin receptor effects. Section 12.3 covers metabolism via CYP3A4.

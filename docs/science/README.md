@@ -1,6 +1,6 @@
-# Acute mania evidence notes
+# Acute mania and pharmacology evidence notes
 
-**Research draft · Pending independent human clinical and statistical review.** These notes cover two selected trial abstracts. They offer no individual treatment guidance. See the [pilot protocol](protocol.md) and [numbered references](references.md).
+**Research draft · Pending independent human clinical and statistical review.** These notes cover two selected mania trials and the pharmacology of five drugs. They offer no individual treatment guidance. See the [mania pilot protocol](protocol.md), [depression and maintenance studies](phases.md) and [numbered references](references.md).
 
 ## What changed over three weeks?
 
@@ -41,6 +41,18 @@ Two experiments illustrate different levels of evidence.
 
 Both labels describe uncertainty about the therapeutic mechanism. The trial abstracts measure symptoms and report no test of whether receptor activity mediated the observed changes. [1](references.md#1) [2](references.md#2) [4](references.md#4) [5](references.md#5)
 
-## What safety information is missing?
+### Lamotrigine in maintenance research
+
+Laboratory experiments suggest that lamotrigine inhibits voltage-sensitive sodium channels and may alter glutamate release. Whether this explains a therapeutic effect in bipolar disorder remains unknown. Glucuronidation is the main route of metabolism. [11, §§12.1 and 12.3](references.md#11)
+
+The [Calabrese maintenance trial](phases.md#what-happened-after-stabilization) measured how long it took before participants who had stabilized needed additional medication for a mood episode. This outcome cannot establish which cellular process contributed to the clinical result. [Calabrese et al., Method and Results](https://pubmed.ncbi.nlm.nih.gov/14628976/)
+
+### Lurasidone in acute bipolar depression research
+
+The US label proposes that blocking dopamine D₂ and serotonin 5-HT₂A receptors may contribute to the effect of lurasidone in bipolar depression. The therapeutic mechanism remains uncertain. CYP3A4 is the main enzyme involved in metabolism. [12, §§12.1 and 12.3](references.md#12)
+
+The [Loebel depression trial](phases.md#how-much-did-depression-scores-change) measured the change in depression severity over six weeks in participants with bipolar I disorder. Its abstract reports no test of whether receptor blockade mediated the observed change. [Loebel et al., Method and Results](https://pubmed.ncbi.nlm.nih.gov/24170180/)
+
+## What safety information is missing from the mania pilot?
 
 The Bowden abstract mentions somnolence and weight gain with quetiapine. The Keck abstract lists akathisia and nausea with aripiprazole. Both mention tremor with lithium. Neither abstract supplies a complete set of event counts, exposed denominators and observation windows for these comparisons. The pilot therefore leaves comparative safety unresolved. [1](references.md#1) [2](references.md#2)
