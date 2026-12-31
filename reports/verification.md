@@ -23,3 +23,11 @@ After the fix, 52 Python tests passed, including 14 cases for invalid locks. For
 The numerical inputs are abstract-level extractions. An independent human clinical review, statistical review and reconciliation with full reports and trial registrations are outstanding. Follow the [protocol](../docs/science/protocol.md) before any broader interpretation. No comparative efficacy ranking, patient-level prediction, complete safety synthesis or LLM-generated clinical advice is included.
 
 The checks ran locally. The manual GitHub workflow has not run. No push or public deployment is part of this verification.
+
+## 31 December 2026 · Expanded local preview
+
+- Rechecked both mania abstracts and four [additional records](../docs/science/phases.md) against PubMed. Checked the Trial 144 correction and documented the separate [safety population discrepancy](../docs/science/safety.md). The curation remains subject to human review.
+- Verified the [within-trial statistics](contrasts.json) against the selected trial and its own placebo. Displayed missing values remain missing. The four additional records are descriptive and do not change the mania lakehouse tables.
+- Passed Ruff lint and formatting, 98 Python tests with populated caches, the TypeScript build and 18 fixture-based Playwright tests. Three Python source tests need the caches from `make ingest`.
+- Rebuilt the local dashboard and checked the running API with [the smoke script](../scripts/smoke.py). Passed both [live Playwright tests](../web/live/preview.spec.ts) using Chrome at 1366 and 375 pixels. These covered all six views, the maintenance filter, the Portuguese lithium alias, PubMed links, the correction link, placebo comparisons and the new mechanism profiles. No page overflow, browser exceptions or HTTP errors were detected in these flows.
+- PostgreSQL and the dashboard remained bound to loopback. This round used local compute. The cloud notebook and the GitHub workflow were not run.
