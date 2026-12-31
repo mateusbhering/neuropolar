@@ -1,0 +1,36 @@
+{
+  "studies": [
+    {
+      "pmid": "18835043",
+      "doi": "10.1016/j.jad.2008.05.014",
+      "title": "Aripiprazole monotherapy in the treatment of acute bipolar I mania: a randomized, double-blind, placebo- and lithium-controlled study.",
+      "label": "Keck et al.",
+      "year": 2009,
+      "population": "Bipolar I disorder, manic or mixed episodes",
+      "outcome": "Mean change in Young Mania Rating Scale (YMRS) score",
+      "day": 21,
+      "notes": "Week 3, last observation carried forward. Only active arms continued beyond week 3. The abstract gives no response cutoff or exact responder counts.",
+      "arms": [
+        {"drug": "Aripiprazole", "randomized": 155, "response_pct": 46.8, "ymrs_change": -12.6},
+        {"drug": "Lithium", "randomized": 160, "response_pct": 45.8, "ymrs_change": -12.0},
+        {"drug": "Placebo", "randomized": 165, "response_pct": 34.4, "ymrs_change": -9.0}
+      ]
+    },
+    {
+      "pmid": "15669897",
+      "doi": "10.4088/jcp.v66n0116",
+      "title": "A randomized, double-blind, placebo-controlled efficacy and safety study of quetiapine or lithium as monotherapy for mania in bipolar disorder.",
+      "label": "Bowden et al.",
+      "year": 2005,
+      "population": "Bipolar I disorder, manic episodes",
+      "outcome": "Mean change in Young Mania Rating Scale (YMRS) score",
+      "day": 21,
+      "notes": "The abstract omits numerical lithium outcomes at day 21 and the response cutoff. Completion fractions do not establish response denominators. Day 84 results are excluded.",
+      "arms": [
+        {"drug": "Quetiapine", "randomized": null, "response_pct": 53.3, "ymrs_change": -14.6},
+        {"drug": "Lithium", "randomized": null, "response_pct": null, "ymrs_change": null},
+        {"drug": "Placebo", "randomized": null, "response_pct": 27.4, "ymrs_change": -6.7}
+      ]
+    }
+  ]
+}
