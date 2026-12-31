@@ -10,6 +10,7 @@ db: setup
 
 ingest: setup
 	$(PY) -m neuropolar.pubmed
+	$(PY) -m neuropolar.phases
 
 lake: setup
 	$(PY) -m neuropolar.lakehouse

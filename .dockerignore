@@ -8,6 +8,8 @@
 !data/curated/
 !data/curated/evidence.json
 !data/curated/source-lock.json
+!data/curated/phases.json
+!data/curated/phases-lock.json
 !web/
 !web/package*.json
 !web/index.html

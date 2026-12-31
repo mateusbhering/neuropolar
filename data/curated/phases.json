@@ -1,0 +1,64 @@
+{
+  "studies": [
+    {
+      "pmid": "20122369",
+      "doi": "10.4088/JCP.08m04995gre",
+      "title": "A double-blind, placebo-controlled study of quetiapine and lithium monotherapy in adults in the acute phase of bipolar depression (EMBOLDEN I).",
+      "label": "Young et al.",
+      "year": 2010,
+      "phase": "depression",
+      "population": "802 adults with a major depressive episode, including 499 with bipolar I and 303 with bipolar II disorder",
+      "duration": "8 weeks",
+      "outcome": "Mean change from baseline in Montgomery–Åsberg Depression Rating Scale (MADRS) total score at week 8",
+      "result": "Mean changes were −15.4 and −16.1 points in the lower and higher quetiapine arms, −13.6 with lithium and −11.8 with placebo. Both quetiapine comparisons with placebo had P < 0.001. Lithium versus placebo had P = 0.123.",
+      "drugs": ["Quetiapine", "Lithium"],
+      "limitations": "The abstract pools bipolar I and II outcomes. The lithium comparison did not establish equivalence to placebo. The trial assessed acute symptoms.",
+      "locator": "Abstract, Method and Results, first sentence of Results. EMBOLDEN I, NCT00206141."
+    },
+    {
+      "pmid": "24170180",
+      "doi": "10.1176/appi.ajp.2013.13070984",
+      "title": "Lurasidone monotherapy in the treatment of bipolar I depression: a randomized, double-blind, placebo-controlled study.",
+      "label": "Loebel et al.",
+      "year": 2014,
+      "phase": "depression",
+      "population": "Participants with bipolar I disorder experiencing a major depressive episode",
+      "duration": "6 weeks",
+      "outcome": "Mean change from baseline in Montgomery–Åsberg Depression Rating Scale (MADRS) total score at week 6",
+      "result": "Mean changes were −15.4 points in the lower lurasidone range, −15.4 in the higher range and −10.7 with placebo. Both lurasidone groups differed significantly from placebo.",
+      "drugs": ["Lurasidone"],
+      "limitations": "Matching rounded changes do not establish equivalence between the two groups. The study did not assess bipolar II depression or long-term recurrence.",
+      "locator": "Abstract, Method and Results, first sentence of Results on week 6 MADRS scores."
+    },
+    {
+      "pmid": "14628976",
+      "doi": "10.4088/jcp.v64n0906",
+      "title": "A placebo-controlled 18-month trial of lamotrigine and lithium maintenance treatment in recently depressed patients with bipolar I disorder.",
+      "label": "Calabrese et al.",
+      "year": 2003,
+      "phase": "maintenance",
+      "population": "463 outpatients with bipolar I disorder and current or recent depression who stabilized during an open-label lamotrigine phase",
+      "duration": "Up to 18 months after randomization",
+      "outcome": "Time from randomization to adding medication for a depressive, manic, hypomanic or mixed episode",
+      "result": "Median time to additional treatment was 200 days with lamotrigine, 170 days with lithium and 93 days with placebo. The authors reported a longer time for each active treatment than for placebo.",
+      "drugs": ["Lamotrigine", "Lithium"],
+      "limitations": "Only stabilized participants entered randomization. The abstract gives a single lamotrigine estimate. Time to intervention differs from the proportion with recurrence at a fixed date.",
+      "locator": "Abstract, Method and Results, first sentence of Results on intervention for any mood episode."
+    },
+    {
+      "pmid": "22054050",
+      "doi": "10.4088/JCP.11m06878",
+      "title": "Continuation of quetiapine versus switching to placebo or lithium for maintenance treatment of bipolar I disorder (Trial 144: a randomized controlled study).",
+      "label": "Weisler et al.",
+      "year": 2011,
+      "phase": "maintenance",
+      "population": "Adults with bipolar I disorder who stabilized on open-label quetiapine after a manic, depressive or mixed episode",
+      "duration": "Up to 104 weeks after randomization, stopped early",
+      "outcome": "Time to recurrence of any mood event in the intent-to-treat population",
+      "result": "Compared with switching to placebo, the hazard ratio was 0.29 (95% CI 0.23–0.38) for continued quetiapine and 0.46 (95% CI 0.36–0.59) for switching to lithium.",
+      "drugs": ["Quetiapine", "Lithium"],
+      "limitations": "Only participants stabilized on quetiapine entered randomization. The trial stopped after a planned interim analysis. Hazard ratios do not give absolute risks. A 2014 correction addressed discontinuations in Figure 2.",
+      "locator": "Abstract, Method and Results. Table 3, Any Mood Event, final intent-to-treat analysis. Trial 144, NCT00314184."
+    }
+  ]
+}
