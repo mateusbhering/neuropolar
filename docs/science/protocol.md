@@ -29,6 +29,8 @@ These are pilot rules for addressing the reporting differences in the two abstra
 3. Avoid pooling and indirect comparisons. Any extension would require assessment of effect modifiers and methods that account for shared placebo groups. [9](references.md#9) [10](references.md#10)
 4. Keep maintenance, bipolar depression, adjunctive treatment and individual response prediction outside this analysis.
 
+The [registration review](registry.md) found an indirect association for Keck and no confirmed NCT for Bowden. Neither alters the abstract-level estimates.
+
 ## Checks before public release
 
 - Reconcile full reports, trial registrations, supplements and any corrections. Screen for retractions using the [Crossref Retraction Watch data](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/) and publisher notices.
