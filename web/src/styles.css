@@ -1,0 +1,157 @@
+:root {
+  --base: #0c131e;
+  --paper: #121e2d;
+  --section: #101a28;
+  --line: #2a394b;
+  --ink: #f1f5fc;
+  --subtle: #aabbd1;
+  --blue: #8ebdff;
+  --teal: #60dfcd;
+  --violet: #beaaff;
+  --mono: 'IBM Plex Mono', monospace;
+  color-scheme: dark;
+  font-family: 'Manrope Variable', sans-serif;
+  background: var(--base);
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-theme="light"] {
+  --base: #f3f7fb;
+  --paper: #fff;
+  --section: #f8faff;
+  --line: #d3dfed;
+  --ink: #18273a;
+  --subtle: #49607c;
+  --blue: #195aaf;
+  --teal: #007164;
+  --violet: #6143a6;
+  color-scheme: light;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p, figure, dl, dd { margin: 0 }
+button, select { cursor: pointer; color: inherit; font: inherit; font-weight: 650; border: none; background: none; padding: 0 }
+button:hover, .source-link:hover { color: var(--teal) }
+button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.page { width: min(92%, 1250px); margin: auto }
+header { border-bottom: 1px solid var(--line) }
+.top, .brand, nav, .filters, .switch, .trials, .chart-head, .source-head, .source-link, .notice, article { display: flex; align-items: center }
+.top { gap: clamp(32px, 6vw, 110px) }
+.brand { gap: 10px; font-size: 22px; font-weight: 800; letter-spacing: -.045em }
+nav { gap: clamp(20px, 3vw, 56px) }
+nav button { height: 72px; color: var(--subtle); font-size: 14px; border-bottom: 2px solid transparent }
+nav button[aria-current] { border-color: var(--blue); color: var(--blue) }
+.theme { margin-left: auto; width: 39px; height: 39px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50% }
+.cover { position: relative; display: flex; align-items: center; min-height: 214px; padding: 38px 0 14px; isolation: isolate }
+.kicker { color: var(--teal); font-size: 15px; font-weight: 650 }
+h1 { font-size: clamp(46px, 5.3vw, 74px); line-height: 1.16; font-weight: 630; margin: 3px 0 11px; letter-spacing: -.058em }
+.intro { color: var(--subtle); font-size: clamp(16px, 1.3vw, 18px) }
+.fibers { position: absolute; z-index: -1; width: 47%; height: 117%; top: 5%; right: 0 }
+.notice { gap: 8px; font-size: 13px; color: var(--subtle); margin: 0 0 36px; max-width: 53% }
+.notice svg { flex-shrink: 0; color: var(--violet) }
+.filters { gap: 20px; justify-content: space-between; flex-direction: row-reverse; border-top: 1px solid var(--line); padding: 21px 0 18px }
+.select { position: relative }
+select { appearance: none; border: 1px solid var(--line); background: var(--paper); padding: 10px 36px 10px 16px; font-size: 14px; border-radius: 8px }
+.select svg { position: absolute; top: calc(50% - 8px); right: 14px; pointer-events: none; color: var(--subtle) }
+.trials { flex-wrap: wrap; gap: 6px }
+.trials button { padding: 10px 16px; font-size: 14px; border: 1px solid transparent; border-radius: 8px; color: var(--subtle) }
+.trials button:first-child:not([aria-pressed=true]) { padding-left: 0 }
+.trials button[aria-pressed=true] { color: var(--blue); border-color: color-mix(in srgb, var(--blue) 32%, transparent); background: color-mix(in srgb, var(--blue) 10%, transparent) }
+.trials button:hover { color: var(--teal) }
+.paper, .sources, .methods, .empty { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; overflow: hidden }
+.paper { display: grid; grid-template-columns: 1.8fr 1fr; --inset: clamp(22px, 2.2vw, 35px) }
+.chart, aside { min-width: 0; padding: var(--inset) }
+.chart { display: flex; flex-direction: column }
+.chart-head, .source-head, article { justify-content: space-between; gap: 12px; flex-wrap: wrap }
+h2 { font-size: 22px; font-weight: 690; letter-spacing: -.035em; line-height: 1.3 }
+.switch { background: var(--base); padding: 3px; border: 1px solid var(--line); border-radius: 9px; gap: 2px }
+.switch button { padding: 6px 12px; font-size: 13px; color: var(--subtle); border-radius: 6px }
+.switch button[aria-pressed=true] { background: var(--line); color: var(--ink) }
+.switch button:hover { color: var(--teal) }
+figcaption { margin-top: 14px; max-width: 54ch; color: var(--subtle); font-size: 14px }
+.bars { width: 100%; margin: 38px 0 28px; border-collapse: collapse; table-layout: fixed }
+.bars th { padding: 0; text-align: left; font-weight: 650; overflow-wrap: anywhere }
+.bars th:first-child { width: 25% }
+.bars thead th:last-child { width: 16% }
+.bars small, .scale span { font: 12px var(--mono); color: var(--subtle); display: block }
+.bars small { margin-top: 2px }
+.bars .focused th { color: var(--teal) }
+.scale { height: 26px; position: relative }
+.scale span { white-space: nowrap; position: absolute; transform: translateX(-50%); top: 0 }
+.track { position: relative; height: 69px }
+.track i { background: var(--line); width: 1px; display: block; position: absolute; top: 0; bottom: 0 }
+.bar { background: var(--teal); border-radius: 3px; height: 17px; position: absolute; top: calc(50% - 8px) }
+.placebo { background: var(--blue) }
+.number { font: 16px var(--mono); text-align: right; padding: 0 }
+.missing { font: 12px var(--mono); color: var(--subtle) }
+.caption { border-top: 1px solid var(--line); padding-top: 17px; margin-top: auto; color: var(--subtle); font-size: 13px }
+.blank { margin: 65px auto }
+aside { background: var(--section); border-left: 1px solid var(--line) }
+.source-link { color: var(--violet); text-decoration: none; font: 12px var(--mono); gap: 3px; padding: 7px 0 }
+h3 { margin: 17px 0; font-size: 16px; font-weight: 650; letter-spacing: -.015em; line-height: 1.55 }
+dl { border-top: 1px solid var(--line) }
+dt { margin: 15px 0 2px; font-size: 13px; font-weight: 700 }
+dd { color: var(--subtle); font-size: 14px }
+.methods, .sources, .empty { padding: clamp(20px, 3vw, 40px) }
+.methods h3, article { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 20px }
+.methods p, article h3 { max-width: 75ch }
+.methods p, article span { color: var(--subtle); margin-top: 12px }
+article h3 { margin: 6px 0 0 }
+.empty button { display: flex; align-items: center; gap: 8px; color: var(--blue); margin-top: 14px }
+footer { padding: 22px 0 36px; font-size: 13px; color: var(--subtle) }
+@media (max-width: 1050px) {
+  .paper { grid-template-columns: 1.55fr 1fr }
+  .cover > div { width: 54% }
+  .bars th:first-child { width: 29% }
+  .track { height: 78px }
+}
+@media (max-width: 900px) {
+  .paper { display: block }
+  aside { border-left: none; border-top: 1px solid var(--line) }
+  .track { height: 62px }
+  .notice { max-width: none }
+  .fibers { top: 0; height: 100% }
+  .cover { min-height: 0; padding: 30px 0 16px }
+}
+@media (max-width: 640px) {
+  .page { width: calc(100% - 36px) }
+  .top { flex-wrap: wrap; padding-top: 13px; gap: 5px }
+  nav { order: 3; width: 100%; gap: 24px }
+  nav button { height: 48px; font-size: 13px }
+  .intro { font-size: 14px; max-width: 67%; margin-top: 12px }
+  h1 { font-size: clamp(30px, 8.65vw, 46px); margin-top: 5px }
+  .kicker { font-size: 13px }
+  .cover > div { width: 100% }
+  .cover { padding-top: 23px; padding-bottom: 11px }
+  .fibers { width: 50%; height: 74%; right: -5%; top: 7% }
+  .notice { margin-bottom: 21px; font-size: 12px; align-items: flex-start }
+  .notice svg { margin-top: 2px }
+  .filters { align-items: stretch; flex-direction: column; padding: 16px 0 12px; gap: 10px }
+  select { width: 100% }
+  .trials { gap: 6px }
+  .trials button { font-size: 12px; padding: 10px 7px; flex-grow: 1 }
+  .chart, aside { padding: 19px 16px }
+  h2 { font-size: 20px }
+  .chart-head { align-items: flex-start; flex-direction: column }
+  .switch { width: 100% }
+  .switch button { flex: 1; padding: 8px 4px }
+  .bars { margin: 28px 0 19px; font-size: 13px }
+  .bars th:first-child { width: 33% }
+  .bars thead th:last-child { width: 19% }
+  .scale span, .bars small, .missing { font-size: 10px }
+  .number { font-size: 13px }
+  .bar { height: 12px; top: calc(50% - 6px) }
+  .scale { height: 20px }
+  .scale span:nth-child(3), .scale span:nth-child(5) { display: none }
+  .caption { font-size: 12px }
+}
+@media (max-width: 370px) {
+  .page { width: calc(100% - 26px) }
+  .bars th:first-child { width: 37% }
+  .bars thead th:last-child { width: 22% }
+  .source-head { gap: 4px }
+  .trials button { padding-inline: 5px }
+}
