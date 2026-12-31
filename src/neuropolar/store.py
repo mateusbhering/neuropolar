@@ -5,14 +5,13 @@ from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 
-import psycopg
-from psycopg.types.json import Jsonb
-
 from .evidence import Evidence
 from .pubmed import check_lock
 
 
 def connect():
+    import psycopg
+
     env = {}
     if Path(".env").is_file():
         env.update(
@@ -98,6 +97,8 @@ def load():
     finally:
         spark.stop()
     with connect() as db:
+        from psycopg.types.json import Jsonb
+
         db.execute("CREATE EXTENSION IF NOT EXISTS vector")
         db.execute("CREATE SCHEMA IF NOT EXISTS research")
         db.execute("""CREATE TABLE IF NOT EXISTS research.snapshots (

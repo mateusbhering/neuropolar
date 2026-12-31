@@ -1,19 +1,19 @@
 """Local, read-only evidence API with an optional built dashboard."""
 
 import json
+import os
 from pathlib import Path
 from typing import Annotated
 
-import psycopg
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
-from . import assistant, phases, registry
+from . import assistant, phases, pubmed, registry
 from .evidence import Evidence
 from .phases import library
 from .search import Results, Search, search
 from .statistics import describe, describe_phases
-from .store import read_snapshot
+from .store import expected_contrasts, read_snapshot
 
 app = FastAPI(
     title="NeuroPolar",
@@ -24,8 +24,11 @@ app = FastAPI(
 
 def database():
     try:
+        if os.getenv("NEUROPOLAR_SNAPSHOT_MODE") == "locked":
+            revision, locked = pubmed.check_lock()
+            return revision, locked, expected_contrasts(locked)
         return read_snapshot()
-    except (psycopg.Error, ValueError, OSError, KeyError) as exc:
+    except Exception as exc:
         raise HTTPException(
             503, "Evidence unavailable. Check the local database and snapshot."
         ) from exc

@@ -130,11 +130,34 @@ def rank(entries: list[Entry], query: str) -> list[Entry]:
     candidates = [s for s in entries if words.issubset(terms(description(s)))]
     if len(candidates) < 2:
         return candidates
-    from sklearn.feature_extraction.text import TfidfVectorizer
+    try:
+        from sklearn.feature_extraction.text import TfidfVectorizer
 
-    vectorizer = TfidfVectorizer(analyzer=terms)
-    matrix = vectorizer.fit_transform([description(s) for s in candidates])
-    scores = (matrix @ vectorizer.transform([query]).T).toarray().ravel()
+        vectorizer = TfidfVectorizer(analyzer=terms)
+        matrix = vectorizer.fit_transform([description(s) for s in candidates])
+        scores = (matrix @ vectorizer.transform([query]).T).toarray().ravel()
+    except ImportError:
+        import math
+        from collections import Counter
+
+        docs = [Counter(terms(description(s))) for s in candidates]
+        n = len(docs)
+        df = Counter(tok for doc in docs for tok in doc)
+        q_tokens = Counter(terms(query))
+
+        def tfidf(counter: Counter[str]) -> dict[str, float]:
+            return {
+                tok: count * (math.log((1 + n) / (1 + df.get(tok, 0))) + 1.0)
+                for tok, count in counter.items()
+            }
+
+        qv = tfidf(q_tokens)
+        qnorm = math.hypot(*qv.values()) or 1.0
+        scores = []
+        for doc in docs:
+            dv = tfidf(doc)
+            dnorm = math.hypot(*dv.values()) or 1.0
+            scores.append(sum(qv[k] * dv.get(k, 0.0) for k in qv) / (qnorm * dnorm))
     return [
         entry
         for score, entry in sorted(
