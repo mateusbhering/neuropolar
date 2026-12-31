@@ -108,3 +108,36 @@ async def test_integrated_routes(monkeypatch, tmp_path):
         monkeypatch.setattr(phases, "SOURCE", broken)
         assert (await web.post("/api/search", json={})).status_code == 503
         assert (await web.get("/api/evidence")).status_code == 200
+
+
+@pytest.mark.parametrize("change", ["missing", "changed", "unrelated", "empty", "malformed"])
+def test_unreviewed_notice_blocks_library_even_offline(monkeypatch, tmp_path, change):
+    lock = json.loads(phases.LOCK.read_text())
+    flagged = lock["sources"]["22054050"]
+    if change == "missing":
+        del flagged["notices"]
+    elif change == "changed":
+        flagged["notices"][0]["reference"] = "Other correction"
+    elif change == "unrelated":
+        lock["sources"]["20122369"]["notices"] = flagged["notices"]
+    elif change == "empty":
+        flagged["notices"] = []
+    else:
+        flagged["notices"] = "invalid"
+    path = tmp_path / "lock.json"
+    path.write_text(json.dumps(lock))
+    monkeypatch.setattr(phases, "LOCK", path)
+    with pytest.raises(ValueError, match="notices changed"):
+        phases.library(pubmed.check_lock()[1])
+
+
+@pytest.mark.parametrize(
+    "kind", ["ErratumIn", "ExpressionOfConcernIn", "CorrectedandRepublishedIn"]
+)
+def test_new_notice_blocks_mania_ingestion_even_if_results_are_unchanged(kind):
+    raw = f"""<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>15669897</PMID>
+    <CommentsCorrectionsList><CommentsCorrections RefType="{kind}">
+    <RefSource>New reference</RefSource></CommentsCorrections></CommentsCorrectionsList>
+    </MedlineCitation></PubmedArticle></PubmedArticleSet>""".encode()
+    with pytest.raises(ValueError, match="notices changed"):
+        pubmed.fingerprints({"15669897": ("methods", "results")}, raw)

@@ -91,15 +91,39 @@ def abstract_sections(raw: bytes, studies: Sequence[Publication]) -> dict[str, t
     return results
 
 
-def fingerprints(sections: dict[str, tuple[str, str]]) -> dict:
-    return {
-        pmid: {
+# Each exception needs a publication-specific review and an explanation in the library.
+# Trial 144 corrects Figure 2. See docs/science/phases.md for the publisher notice.
+REVIEWED_NOTICES = {
+    "22054050": [{"type": "ErratumIn", "reference": "J Clin Psychiatry. 2014 Mar;75(3):290"}],
+}
+
+
+def check_notices(pmid: str, notices: object):
+    if notices != REVIEWED_NOTICES.get(pmid, []):
+        raise ValueError(f"Publication notices changed for {pmid}. Review before use.")
+
+
+def fingerprints(sections: dict[str, tuple[str, str]], raw: bytes) -> dict:
+    checks = {}
+    for article in ElementTree.fromstring(raw).findall("PubmedArticle"):
+        pmid = article.findtext("MedlineCitation/PMID")
+        methods, findings = sections[pmid]
+        entry = {
             "url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
             "abstract_methods_sha256": sha256(methods.encode()).hexdigest(),
             "abstract_results_sha256": sha256(findings.encode()).hexdigest(),
         }
-        for pmid, (methods, findings) in sections.items()
-    }
+        notices = [
+            {"type": n.get("RefType"), "reference": n.findtext("RefSource")}
+            for n in article.findall(".//CommentsCorrections")
+            if n.get("RefType")
+            in {"ErratumIn", "ExpressionOfConcernIn", "CorrectedandRepublishedIn", "RetractionIn"}
+        ]
+        check_notices(pmid, notices)
+        if notices:
+            entry["notices"] = notices
+        checks[pmid] = entry
+    return checks
 
 
 def verify(raw: bytes, evidence: Evidence) -> dict:
@@ -123,7 +147,7 @@ def verify(raw: bytes, evidence: Evidence) -> dict:
                 raise ValueError(f"Missing percentage for {arm.drug}")
             if arm.ymrs_change is not None and str(arm.ymrs_change) not in findings:
                 raise ValueError(f"Missing change for {arm.drug}")
-    return fingerprints(sections)
+    return fingerprints(sections, raw)
 
 
 def validate_lock(path: Path, digest: str, studies: Sequence[Publication]) -> dict:
@@ -138,6 +162,7 @@ def validate_lock(path: Path, digest: str, studies: Sequence[Publication]) -> di
         url = f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
         if not isinstance(entry, dict) or entry.get("url") != url:
             raise ValueError(f"Invalid PubMed source for {pmid}")
+        check_notices(pmid, entry.get("notices", []))
         for field in ("abstract_methods_sha256", "abstract_results_sha256"):
             value = entry.get(field)
             if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):

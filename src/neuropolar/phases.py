@@ -7,7 +7,6 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Literal
 
-from defusedxml import ElementTree
 from pydantic import Field, model_validator
 
 from .evidence import Evidence, Record, Study, Text
@@ -78,22 +77,12 @@ def library(evidence: Evidence) -> Library:
 
 def verify(raw: bytes, data: Library) -> dict:
     sections = abstract_sections(raw, data.studies)
-    checks = fingerprints(sections)
-    for article in ElementTree.fromstring(raw).findall("PubmedArticle"):
-        pmid = article.findtext("MedlineCitation/PMID")
-        entry = next(s for s in data.studies if s.pmid == pmid)
+    checks = fingerprints(sections, raw)
+    for entry in data.studies:
+        pmid = entry.pmid
         methods, findings = sections[pmid]
         if not all(d.casefold() in methods.casefold() for d in entry.drugs):
             raise ValueError(f"Drug absent from Methods for {pmid}")
-        for notice in article.findall(".//CommentsCorrections"):
-            if notice.get("RefType") in {
-                "ErratumIn",
-                "ExpressionOfConcernIn",
-                "CorrectedandRepublishedIn",
-            }:
-                checks[pmid].setdefault("notices", []).append(
-                    {"type": notice.get("RefType"), "reference": notice.findtext("RefSource")}
-                )
         if (
             checks[pmid].get("notices")
             and "correction" not in (entry.locator + entry.limitations).lower()
