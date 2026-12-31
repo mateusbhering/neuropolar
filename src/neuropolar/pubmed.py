@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 
@@ -114,7 +114,7 @@ def main():
         CACHE.with_suffix(".json").write_text(
             json.dumps(
                 {
-                    "retrieved": datetime.now(timezone.utc).isoformat(),
+                    "retrieved": datetime.now(UTC).isoformat(),
                     "sha256": sha256(raw).hexdigest(),
                     "pmids": sorted(checks),
                 },
