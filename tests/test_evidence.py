@@ -119,3 +119,31 @@ def test_read_failure_hides_internal_details(monkeypatch):
     monkeypatch.setattr(api, "read_snapshot", unavailable)
     response = TestClient(api.app).get("/api/evidence")
     assert response.status_code == 503 and "private details" not in response.text
+
+
+def test_corrupt_postgres_contrast(monkeypatch):
+    from unittest.mock import MagicMock
+
+    _, ev = pubmed.check_lock()
+    contrasts = store.expected_contrasts(ev)
+    db = MagicMock()
+    monkeypatch.setattr(store, "connect", lambda: db)
+    db.__enter__.return_value.execute.return_value.fetchone.return_value = (
+        ev.model_dump(),
+        contrasts,
+    )
+    assert store.read_snapshot()[2] == contrasts
+    contrasts[0]["response_difference_pp"] = 999
+    with pytest.raises(ValueError, match="Database"):
+        store.read_snapshot()
+    assert TestClient(api.app).get("/api/health").status_code == 503
+
+
+def test_swapped_values_fail_even_when_all_tokens_exist(monkeypatch):
+    _, ev = pubmed.check_lock()
+    a, b = ev.studies[0].arms[:2]
+    a.response_pct, b.response_pct = b.response_pct, a.response_pct
+    if not pubmed.CACHE.exists():
+        pytest.skip("Live source check requires a PubMed cache")
+    with pytest.raises(ValueError, match="Arm-specific"):
+        pubmed.verify(pubmed.CACHE.read_bytes(), ev)

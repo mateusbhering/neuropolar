@@ -16,6 +16,22 @@ LOCK = Path("data/curated/source-lock.json")
 ENDPOINT = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
 
 
+# Independent reconciliation notes from the abstract Methods and Results.
+# Fields are randomized N, mean YMRS change and response percentage.
+EXTRACTED = {
+    "15669897": {
+        "Lithium": (None, None, None),
+        "Quetiapine": (None, -14.6, 53.3),
+        "Placebo": (None, -6.7, 27.4),
+    },
+    "18835043": {
+        "Placebo": (165, -9.0, 34.4),
+        "Lithium": (160, -12.0, 45.8),
+        "Aripiprazole": (155, -12.6, 46.8),
+    },
+}
+
+
 def fetch(pmids: list[str]) -> bytes:
     response = httpx.get(
         ENDPOINT, params={"db": "pubmed", "id": ",".join(pmids), "retmode": "xml"}, timeout=45
@@ -52,11 +68,16 @@ def verify(raw: bytes, evidence: Evidence) -> dict:
             raise ValueError(f"Retraction flag for {study.pmid}")
         sections = {
             x.get("NlmCategory"): " ".join("".join(x.itertext()).split())
-            for x in article.findall(".//AbstractText")
+            for x in article.findall("MedlineCitation/Article/Abstract/AbstractText")
         }
         methods, findings = sections["METHODS"], sections["RESULTS"]
         if not any(t in methods.lower() for t in ("day 21", "week 3")):
             raise ValueError("Timepoint missing from abstract")
+        # A second extraction of day-21 values prevents plausible permutations that token checks miss.
+        expected = EXTRACTED.get(study.pmid)
+        actual = {a.drug: (a.randomized, a.ymrs_change, a.response_pct) for a in study.arms}
+        if expected != actual:
+            raise ValueError(f"Arm-specific abstract reconciliation failed for {study.pmid}")
         for arm in study.arms:
             tokens = [arm.drug.lower()]
             if arm.randomized is not None:
@@ -121,7 +142,9 @@ def main():
                 indent=2,
             )
         )
-    print(f"{len(checks)} records matched. Section fingerprints and numeric presence only.")
+    print(
+        f"{len(checks)} records matched. Arm ledger, section fingerprints and numeric tokens checked."
+    )
 
 
 if __name__ == "__main__":

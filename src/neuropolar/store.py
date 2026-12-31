@@ -2,6 +2,7 @@
 
 import os
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 
 import psycopg
@@ -28,21 +29,37 @@ def connect():
     )
 
 
-def verify_layers(revision: str, evidence: Evidence, silver: list[dict], gold: list[dict]):
-    """Independently reproduce the contrasts and reject drift, including missing values."""
-    expected_arms, expected_contrasts = [], []
+def expected_contrasts(evidence: Evidence) -> list[dict]:
+    rows = []
     for study in evidence.studies:
         control = next(a.response_pct for a in study.arms if a.drug.casefold() == "placebo")
         for arm in study.arms:
-            key = (revision, study.pmid, study.day, arm.drug, arm.response_pct)
-            expected_arms.append((*key, arm.randomized, arm.ymrs_change))
-            if arm.drug.casefold() != "placebo":
-                diff = (
-                    None
-                    if control is None or arm.response_pct is None
-                    else round(arm.response_pct - control, 6)
-                )
-                expected_contrasts.append((*key, control, diff))
+            if arm.drug.casefold() == "placebo":
+                continue
+            value = arm.response_pct
+            rows.append(
+                {
+                    "pmid": study.pmid,
+                    "drug": arm.drug,
+                    "day": study.day,
+                    "response_pct": value,
+                    "placebo_response_pct": control,
+                    "response_difference_pp": None
+                    if control is None or value is None
+                    else round(value - control, 6),
+                }
+            )
+    return sorted(rows, key=lambda r: (r["pmid"], r["drug"]))
+
+
+def verify_layers(revision: str, evidence: Evidence, silver: list[dict], gold: list[dict]):
+    """Independently reproduce the contrasts and reject drift, including missing values."""
+    expected_arms = [
+        (revision, s.pmid, s.day, a.drug, a.response_pct, a.randomized, a.ymrs_change)
+        for s in evidence.studies
+        for a in s.arms
+    ]
+    expected_gold = [dict(source_sha256=revision, **row) for row in expected_contrasts(evidence)]
 
     def rows(data, fields):
         return Counter(
@@ -52,9 +69,8 @@ def verify_layers(revision: str, evidence: Evidence, silver: list[dict], gold: l
 
     if rows(silver, ("randomized", "ymrs_change")) != Counter(expected_arms):
         raise ValueError("Silver arm data differ from the locked source")
-    if rows(gold, ("placebo_response_pct", "response_difference_pp")) != Counter(
-        expected_contrasts
-    ):
+    fields = ("placebo_response_pct", "response_difference_pp")
+    if rows(gold, fields) != rows(expected_gold, fields):
         raise ValueError("Gold contrasts differ from independent calculation")
 
 
@@ -69,6 +85,13 @@ def load():
             path = Path(".local/lakehouse", name).resolve()
             return [r.asDict() for r in spark.read.format("delta").load(str(path)).collect()]
 
+        bronze = read("bronze_source")
+        if (
+            len(bronze) != 1
+            or bronze[0]["source_sha256"] != revision
+            or sha256(bronze[0]["raw_json"].encode()).hexdigest() != revision
+        ):
+            raise ValueError("Bronze data differ from the locked source")
         silver = read("silver_arms")
         gold = read("gold_vs_placebo")
         verify_layers(revision, evidence, silver, gold)
@@ -112,7 +135,7 @@ def read_snapshot():
         row = db.execute(
             "SELECT evidence, contrasts FROM research.snapshots WHERE revision=%s", (revision,)
         ).fetchone()
-    if row is None or row[0] != locked.model_dump():
+    if row is None or row != (locked.model_dump(), expected_contrasts(locked)):
         raise ValueError("Database does not match the curated revision")
     return revision, locked, row[1]
 
