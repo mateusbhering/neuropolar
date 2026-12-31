@@ -1,5 +1,5 @@
 PY = .venv/bin/python
-.PHONY: setup db ingest lake load app demo check test ui-test stop screening
+.PHONY: setup db ingest registry lake load app demo check test ui-test stop screening
 
 setup:
 	uv sync --locked --extra spark
@@ -11,6 +11,9 @@ db: setup
 ingest: setup
 	$(PY) -m neuropolar.pubmed
 	$(PY) -m neuropolar.phases
+
+registry: ingest
+	$(PY) -m neuropolar.registry
 
 lake: setup
 	$(PY) -m neuropolar.lakehouse

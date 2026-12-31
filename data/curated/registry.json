@@ -1,0 +1,122 @@
+{
+  "publications": {
+    "14628976": {
+      "accession": null,
+      "reference_type": null,
+      "relationship": "unresolved",
+      "nct": null
+    },
+    "15669897": {
+      "accession": null,
+      "reference_type": null,
+      "relationship": "unresolved",
+      "nct": null
+    },
+    "18835043": {
+      "accession": null,
+      "reference_type": "BACKGROUND",
+      "relationship": "indirect",
+      "nct": "NCT00095511"
+    },
+    "20122369": {
+      "accession": "NCT00206141",
+      "reference_type": "DERIVED",
+      "relationship": "direct",
+      "nct": "NCT00206141"
+    },
+    "22054050": {
+      "accession": "NCT00314184",
+      "reference_type": "DERIVED",
+      "relationship": "direct",
+      "nct": "NCT00314184"
+    },
+    "24170180": {
+      "accession": "NCT00868699",
+      "reference_type": "RESULT",
+      "relationship": "direct",
+      "nct": "NCT00868699"
+    }
+  },
+  "registrations": {
+    "NCT00095511": {
+      "nct": "NCT00095511",
+      "protocol": "CN138-135",
+      "status": "COMPLETED",
+      "updated": "2013-11-11",
+      "enrollment": 615,
+      "enrollment_type": null,
+      "primary_outcomes": [
+        {
+          "measure": "Change from baseline to endpoint in a mania rating scale",
+          "timeFrame": null
+        }
+      ],
+      "has_results": false,
+      "primary_groups": null
+    },
+    "NCT00206141": {
+      "nct": "NCT00206141",
+      "protocol": "D1447C00001",
+      "status": "COMPLETED",
+      "updated": "2013-01-04",
+      "enrollment": 672,
+      "enrollment_type": null,
+      "primary_outcomes": [
+        {
+          "measure": "The change from randomization to Week 8 assessment in the Montgomery-Åsberg Depression Rating Scale (MADRS) total score.",
+          "timeFrame": null
+        }
+      ],
+      "has_results": false,
+      "primary_groups": null
+    },
+    "NCT00314184": {
+      "nct": "NCT00314184",
+      "protocol": "D1447C00144",
+      "status": "COMPLETED",
+      "updated": "2008-12-22",
+      "enrollment": 1255,
+      "enrollment_type": "ACTUAL",
+      "primary_outcomes": [
+        {
+          "measure": "Time from randomization to recurrence of a mood event",
+          "timeFrame": null
+        }
+      ],
+      "has_results": false,
+      "primary_groups": null
+    },
+    "NCT00868699": {
+      "nct": "NCT00868699",
+      "protocol": "D1050236",
+      "status": "COMPLETED",
+      "updated": "2014-04-17",
+      "enrollment": 505,
+      "enrollment_type": "ACTUAL",
+      "primary_outcomes": [
+        {
+          "measure": "Mean Change From Baseline in the Montgomery-Asberg Depression Rating Scale (MADRS) Total Score at Endpoint (Week 6)",
+          "timeFrame": "Baseline to Week 6"
+        }
+      ],
+      "has_results": true,
+      "primary_groups": {
+        "OG000": {
+          "title": "Placebo",
+          "analyzed": 162,
+          "least_squares_mean": -10.7
+        },
+        "OG001": {
+          "title": "Lurasidone High Arm",
+          "analyzed": 162,
+          "least_squares_mean": -15.4
+        },
+        "OG002": {
+          "title": "Lurasidone Low Arm",
+          "analyzed": 161,
+          "least_squares_mean": -15.4
+        }
+      }
+    }
+  }
+}
