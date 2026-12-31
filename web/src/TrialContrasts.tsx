@@ -50,7 +50,7 @@ function align(rows: Contrast[], study: Study): Contrast[] {
 }
 
 function signed(value: Value) {
-  return value === null ? 'No data' : (value > 0 ? '+' : '') + value.toString()
+  return value === null ? 'No data' : (value > 0 ? '+' : '') + value.toFixed(1)
 }
 
 function Comparisons({study}: {study: Study}) {
@@ -89,7 +89,7 @@ function Comparisons({study}: {study: Study}) {
         <tr><th scope="row">YMRS change <small>points</small></th>
           {rows.map(row => <td key={row.drug}>{signed(row.ymrs_difference_points)}</td>)}</tr>
         <tr><th scope="row">Response ratio</th>
-          {rows.map(row => <td key={row.drug}>{row.response_ratio ?? 'No data'}</td>)}</tr>
+          {rows.map(row => <td key={row.drug}>{row.response_ratio?.toFixed(3) ?? 'No data'}</td>)}</tr>
       </tbody>
     </table>
     <p>Differences subtract placebo from each active arm. Negative YMRS differences indicate a larger drop in score.</p>

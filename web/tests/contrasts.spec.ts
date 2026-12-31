@@ -19,6 +19,8 @@ test('load comparisons on demand and keep each drug with its own placebo', async
   const keck = page.getByRole('table', { name:/Placebo comparisons for Keck/ })
   await expect(keck).toContainText('+12.4')
   await expect(keck).toContainText('1.331')
+  await expect(keck).toContainText('1.360')
+  await expect(keck).toContainText('-3.0')
   await expect(keck).toContainText('-3.6')
   await expect(keck).not.toContainText('Quetiapine')
   await page.screenshot({path:info.outputPath('contrasts.png'),fullPage:true})
