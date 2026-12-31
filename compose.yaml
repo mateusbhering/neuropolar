@@ -1,0 +1,19 @@
+name: neuropolar
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: neuropolar
+      POSTGRES_USER: neuropolar
+      POSTGRES_PASSWORD: ${NEUROPOLAR_DB_PASSWORD:?Run make setup first}
+    ports:
+      - "127.0.0.1:${NEUROPOLAR_DB_PORT:-55437}:5432"
+    volumes:
+      - evidence:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U neuropolar -d neuropolar"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  evidence:
