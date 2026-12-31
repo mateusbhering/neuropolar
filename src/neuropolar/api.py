@@ -8,7 +8,7 @@ import psycopg
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
-from . import registry
+from . import assistant, registry
 from .evidence import Evidence
 from .phases import library
 from .search import Results, Search, search
@@ -79,6 +79,14 @@ def lookup(request: Search, data: Snapshot) -> Results:
         return search(request, records)
     except (ValueError, OSError) as exc:
         raise HTTPException(503, "Library verification failed. Check the source files.") from exc
+
+
+@app.post("/api/ask")
+def ask(request: assistant.Question, data: Snapshot) -> assistant.Answer:
+    try:
+        return assistant.answer(request, data[1])
+    except (ValueError, OSError, KeyError) as exc:
+        raise HTTPException(503, "Unable to verify research sources.") from exc
 
 
 @app.get("/api/lab")
