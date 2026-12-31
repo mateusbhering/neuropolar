@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, ChevronDown, Copy, RotateCw, Search } from 'lucide-react'
+import { RegistryNote, RegistryProvider } from './Registry'
 import safety from './safety.json'
 import './library.css'
 
@@ -97,6 +98,7 @@ function RecordDetails({ row }: { row: Publication }) {
         <dt>Reported result</dt><dd>{row.result}</dd>
         <SafetyNote row={row}/>
         <dt>Limitations</dt><dd>{row.limitations}</dd>
+        <RegistryNote pmid={row.pmid}/>
         <dt>Source location</dt><dd>{row.locator}</dd>
       </dl>
       <div className="study-actions">
@@ -189,7 +191,7 @@ export function Library() {
     }}>
       <label className="library-keywords">
         <Search size={20} aria-hidden/>
-        <input type="search" aria-label="Keywords" placeholder="Drug, outcome, author, DOI or PMID"
+        <input type="search" aria-label="Keywords" placeholder="Drug, outcome, PMID, DOI or NCT"
           value={input} maxLength={250} autoComplete="off" onChange={event => setInput(event.target.value)}/>
       </label>
       <label className="select">
@@ -206,11 +208,13 @@ export function Library() {
       <p>Local search matches all keywords and ranks results within each phase using TF-IDF. Omit personal details.</p>
       {(filters.phase !== 'all' || filters.query || input) && <button onClick={reset}>Clear filters</button>}
     </div>
+    <RegistryProvider>
     {error ? <div className="empty" role="alert">
       <p>Unable to verify the library results. Check the local service and retry.</p>
       <button onClick={() => submit(filters)}><RotateCw size={16} aria-hidden/>Retry</button>
     </div> : results
       ? <PublicationList results={results} reset={reset}/>
       : <p role="status">Searching the library…</p>}
+    </RegistryProvider>
   </section>
 }

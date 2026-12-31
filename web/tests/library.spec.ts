@@ -115,3 +115,38 @@ test('keep safety notes with the cited publication and link the correction', asy
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+
+const registry = JSON.parse(readFileSync('../data/curated/registry.json', 'utf8'))
+
+test('keep direct, indirect and unresolved trial registrations distinct', async ({page}) => {
+  await page.route('**/api/evidence', route => route.fulfill({json:{studies:mania}}))
+  await page.route('**/api/search', route => route.fulfill({json: records}))
+  await page.route('**/api/registry', route => route.fulfill({json: registry}))
+  await page.goto('/')
+  await page.getByRole('button', {name:'Evidence', exact:true}).click()
+  await expect(page.locator('.publication')).toHaveCount(6)
+  for (const paper of await page.locator('.publication').all()) await paper.locator('summary').click()
+  await expect(page.getByText('Direct identifier match')).toHaveCount(3)
+  await expect(page.getByText('Indirect link')).toHaveCount(1)
+  await expect(page.getByText(/No NCT confirmed/)).toHaveCount(2)
+  await expect(page.getByText(/difference remains unresolved/)).toHaveCount(3)
+  await expect(page.getByText(/primary analysis included 485 participants/)).toBeVisible()
+  await expect(page.getByRole('link', {name:'Posted results'})).toHaveAttribute('href',
+    'https://clinicaltrials.gov/study/NCT00868699?tab=results')
+  await expect(page.getByRole('link', {name:/Cross-reference/})).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('withhold a mislinked registration and keep the original article accessible', async ({page}) => {
+  const bad = structuredClone(registry)
+  bad.publications[one.pmid] = bad.publications['24170180']
+  await page.route('**/api/evidence', route => route.fulfill({json:{studies:mania}}))
+  await page.route('**/api/registry', route => route.fulfill({json: bad}))
+  await page.route('**/api/search', route => route.fulfill({json: records}))
+  await page.goto('/')
+  await page.getByRole('button', {name:'Evidence', exact:true}).click()
+  await page.getByText(one.title).click()
+  await expect(page.getByText(/Registry verification unavailable/)).toBeVisible()
+  await expect(page.getByRole('link', {name:/NCT/})).toHaveCount(0)
+  await expect(page.getByRole('link', {name:/PubMed/})).toBeVisible()
+})

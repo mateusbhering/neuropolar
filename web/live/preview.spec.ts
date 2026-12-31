@@ -37,7 +37,16 @@ test('trace published results through the running local dashboard', async ({page
   }
   await expect(page.getByText('Selected safety findings')).toHaveCount(2)
   await expect(page.getByRole('link', {name:'2014 correction'})).toBeVisible()
+  await expect(page.getByText(/No NCT confirmed/)).toBeVisible()
+  await expect(page.getByRole('link', {name:/NCT00314184/})).toHaveAttribute('href', 'https://clinicaltrials.gov/study/NCT00314184')
   await checkLayout('maintenance')
+  await click('Clear filters')
+  await page.getByRole('searchbox').fill('NCT00868699')
+  await page.getByRole('searchbox').press('Enter')
+  await expect(papers).toHaveCount(1)
+  await papers.locator('summary').click()
+  await expect(page.getByText(/primary analysis included 485 participants/)).toBeVisible()
+  await checkLayout('registration')
   await click('Mechanisms')
   for (const name of ['Lamotrigine', 'Lurasidone']) {
     await click(name)

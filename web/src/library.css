@@ -99,3 +99,6 @@
 .safety-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px }
 .safety-links a { color: var(--violet); font-size: 14px; text-underline-offset: 3px }
 .safety-links a:hover { color: var(--teal) }
+.registry-note { border-left: 2px solid var(--line); padding-left: 14px }
+.registry-note strong { color: var(--ink); font-weight: 660 }
+.registry-note p { margin: 6px 0 0 }
