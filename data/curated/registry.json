@@ -6,17 +6,41 @@
       "relationship": "unresolved",
       "nct": null
     },
+    "15119909": {
+      "accession": null,
+      "reference_type": null,
+      "relationship": "unresolved",
+      "nct": null
+    },
     "15669897": {
       "accession": null,
       "reference_type": null,
       "relationship": "unresolved",
       "nct": null
     },
+    "16449478": {
+      "accession": null,
+      "reference_type": null,
+      "relationship": "unresolved",
+      "nct": null
+    },
+    "17107240": {
+      "accession": "NCT00060905",
+      "reference_type": "DERIVED",
+      "relationship": "direct",
+      "nct": "NCT00060905"
+    },
     "18835043": {
       "accession": null,
       "reference_type": "BACKGROUND",
       "relationship": "indirect",
       "nct": "NCT00095511"
+    },
+    "19014751": {
+      "accession": "NCT00094549",
+      "reference_type": "DERIVED",
+      "relationship": "direct",
+      "nct": "NCT00094549"
     },
     "20122369": {
       "accession": "NCT00206141",
@@ -35,9 +59,37 @@
       "reference_type": "RESULT",
       "relationship": "direct",
       "nct": "NCT00868699"
+    },
+    "25532076": {
+      "accession": null,
+      "reference_type": null,
+      "relationship": "unresolved",
+      "nct": null
+    },
+    "26541814": {
+      "accession": "NCT01396447",
+      "reference_type": "DERIVED",
+      "relationship": "direct",
+      "nct": "NCT01396447"
     }
   },
   "registrations": {
+    "NCT00060905": {
+      "nct": "NCT00060905",
+      "protocol": "M02-540",
+      "status": "COMPLETED",
+      "updated": "2006-08-04",
+      "enrollment": 370,
+      "enrollment_type": null,
+      "primary_outcomes": [
+        {
+          "measure": "Change from baseline to the final evaluation for the MRS from the SADS-C for the intent-to-treat dataset.",
+          "timeFrame": null
+        }
+      ],
+      "has_results": false,
+      "primary_groups": null
+    },
     "NCT00095511": {
       "nct": "NCT00095511",
       "protocol": "CN138-135",
@@ -48,6 +100,26 @@
       "primary_outcomes": [
         {
           "measure": "Change from baseline to endpoint in a mania rating scale",
+          "timeFrame": null
+        }
+      ],
+      "has_results": false,
+      "primary_groups": null
+    },
+    "NCT00094549": {
+      "nct": "NCT00094549",
+      "protocol": "7029",
+      "status": "COMPLETED",
+      "updated": "2007-01-26",
+      "enrollment": 500,
+      "enrollment_type": null,
+      "primary_outcomes": [
+        {
+          "measure": "To test the superiority of olanzapine compared with divalproex in improving overall manic symptomatology in patients with mild to moderate",
+          "timeFrame": null
+        },
+        {
+          "measure": "mania associated with bipolar I disorder, as measured by reductions on the Young Mania Rating Scale (YMRS) total score from baseline to the endpoint of Study Period II (3-week acute therapy phase).",
           "timeFrame": null
         }
       ],
@@ -115,6 +187,43 @@
           "title": "Lurasidone Low Arm",
           "analyzed": 161,
           "least_squares_mean": -15.4
+        }
+      }
+    },
+    "NCT01396447": {
+      "nct": "NCT01396447",
+      "protocol": "RGH-MD-56",
+      "status": "COMPLETED",
+      "updated": "2018-05-01",
+      "enrollment": 584,
+      "enrollment_type": "ACTUAL",
+      "primary_outcomes": [
+        {
+          "measure": "Change From Baseline in the Montgomery-Åsberg Depression Rating Scale Total Score at Week 6",
+          "timeFrame": "Baseline to Week 6"
+        }
+      ],
+      "has_results": true,
+      "primary_groups": {
+        "OG000": {
+          "title": "Placebo",
+          "analyzed": 141,
+          "least_squares_mean": -11.1
+        },
+        "OG001": {
+          "title": "Cariprazine 0.75 mg",
+          "analyzed": 140,
+          "least_squares_mean": -13.0
+        },
+        "OG002": {
+          "title": "Cariprazine 1.5 mg",
+          "analyzed": 145,
+          "least_squares_mean": -15.1
+        },
+        "OG003": {
+          "title": "Cariprazine 3.0 mg",
+          "analyzed": 145,
+          "least_squares_mean": -13.7
         }
       }
     }

@@ -18,7 +18,7 @@ def test_report_matches_locked_evidence_and_store(monkeypatch):
     assert payload == json.loads(statistics.REPORT.read_text())
     assert payload["revision"] == revision
     rows = payload["contrasts"]
-    assert len(rows) == 4
+    assert len(rows) == 9
     for row, gold in zip(rows, expected_contrasts(evidence), strict=True):
         assert all(row[key] == value for key, value in gold.items())
         assert row["source_url"] == f"https://pubmed.ncbi.nlm.nih.gov/{row['pmid']}/"
@@ -34,10 +34,15 @@ def test_report_matches_locked_evidence_and_store(monkeypatch):
 @pytest.mark.parametrize(
     "pmid,drug,difference,ratio,ymrs",
     [
+        ("15119909", "Carbamazepine", 19.1, 1.853, None),
         ("15669897", "Lithium", None, None, None),
         ("15669897", "Quetiapine", 25.9, 1.945, -7.9),
+        ("17107240", "Divalproex", 14.0, 1.412, None),
         ("18835043", "Lithium", 11.4, 1.331, -3.0),
         ("18835043", "Aripiprazole", 12.4, 1.360, -3.6),
+        ("19014751", "Divalproex", None, None, None),
+        ("19014751", "Olanzapine", None, None, -2.0),
+        ("25532076", "Cariprazine", 14.8, 1.336, None),
     ],
 )
 def test_published_day_21_contrasts(pmid, drug, difference, ratio, ymrs):
@@ -47,6 +52,26 @@ def test_published_day_21_contrasts(pmid, drug, difference, ratio, ymrs):
     assert row["ymrs_difference_points"] == ymrs
     assert row["response_direction"] == ("higher" if difference is not None else None)
     assert row["ymrs_direction"] == ("lower" if ymrs is not None else None)
+
+
+def test_phase_contrasts_preserve_distinct_metrics():
+    from neuropolar import phases
+
+    digest, extension = phases.phase_snapshot()
+    payload = statistics.describe_phases(digest, extension)
+    by_pmid = {s["pmid"]: s for s in payload["studies"]}
+    assert len(by_pmid) == 6
+    young = {c["label"]: c["difference"] for c in by_pmid["20122369"]["contrasts"]}
+    assert young == {"Quetiapine (lower)": -3.6, "Quetiapine (higher)": -4.3, "Lithium": -1.8}
+    durgam = {
+        c["label"]: (c["difference"], c["ci_low"], c["ci_high"])
+        for c in by_pmid["26541814"]["contrasts"]
+    }
+    assert durgam["Cariprazine 1.5 mg/d"] == (-4.0, -6.3, -1.6)
+    assert durgam["Cariprazine 0.75 mg/d"] == (None, None, None)
+    tohen = by_pmid["16449478"]["contrasts"][0]
+    assert tohen["difference"] == 152.0
+    assert tohen["secondary_difference_pp"] == -33.4
 
 
 @pytest.mark.parametrize("control", [None, 0.0])

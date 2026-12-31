@@ -1,8 +1,24 @@
 {
-  "revision": "e09e33f4b6e2f548ec92a1c4cb5c7023abdbdc8d7de53118321e27826ad03642",
+  "revision": "3a29f08bf79d2a734a361991645b6cd5f7d5984874d2760d26c7739d6b7debc3",
   "method": "Active arm minus its own placebo in percentage points or YMRS points. Response ratio divides the two reported percentages. Lower YMRS change means a larger score reduction.",
   "limitations": "Rounded abstract values only. Exact response counts, thresholds and uncertainty estimates are unavailable here. No pooling or ranking. Clinical and statistical review pending.",
   "contrasts": [
+    {
+      "pmid": "15119909",
+      "doi": "10.4088/jcp.v65n0405",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/15119909/",
+      "day": 21,
+      "drug": "Carbamazepine",
+      "response_pct": 41.5,
+      "placebo_response_pct": 22.4,
+      "response_difference_pp": 19.1,
+      "response_ratio": 1.853,
+      "response_direction": "higher",
+      "ymrs_change": null,
+      "placebo_ymrs_change": null,
+      "ymrs_difference_points": null,
+      "ymrs_direction": null
+    },
     {
       "pmid": "15669897",
       "doi": "10.4088/jcp.v66n0116",
@@ -36,6 +52,22 @@
       "ymrs_direction": "lower"
     },
     {
+      "pmid": "17107240",
+      "doi": "10.4088/jcp.v67n1003",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/17107240/",
+      "day": 21,
+      "drug": "Divalproex",
+      "response_pct": 48.0,
+      "placebo_response_pct": 34.0,
+      "response_difference_pp": 14.0,
+      "response_ratio": 1.412,
+      "response_direction": "higher",
+      "ymrs_change": null,
+      "placebo_ymrs_change": null,
+      "ymrs_difference_points": null,
+      "ymrs_direction": null
+    },
+    {
       "pmid": "18835043",
       "doi": "10.1016/j.jad.2008.05.014",
       "source_url": "https://pubmed.ncbi.nlm.nih.gov/18835043/",
@@ -66,6 +98,54 @@
       "placebo_ymrs_change": -9.0,
       "ymrs_difference_points": -3.0,
       "ymrs_direction": "lower"
+    },
+    {
+      "pmid": "19014751",
+      "doi": "10.4088/jcp.v69n1113",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/19014751/",
+      "day": 21,
+      "drug": "Divalproex",
+      "response_pct": null,
+      "placebo_response_pct": null,
+      "response_difference_pp": null,
+      "response_ratio": null,
+      "response_direction": null,
+      "ymrs_change": null,
+      "placebo_ymrs_change": -7.4,
+      "ymrs_difference_points": null,
+      "ymrs_direction": null
+    },
+    {
+      "pmid": "19014751",
+      "doi": "10.4088/jcp.v69n1113",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/19014751/",
+      "day": 21,
+      "drug": "Olanzapine",
+      "response_pct": null,
+      "placebo_response_pct": null,
+      "response_difference_pp": null,
+      "response_ratio": null,
+      "response_direction": null,
+      "ymrs_change": -9.4,
+      "placebo_ymrs_change": -7.4,
+      "ymrs_difference_points": -2.0,
+      "ymrs_direction": "lower"
+    },
+    {
+      "pmid": "25532076",
+      "doi": "10.1016/j.jad.2014.11.018",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/25532076/",
+      "day": 21,
+      "drug": "Cariprazine",
+      "response_pct": 58.9,
+      "placebo_response_pct": 44.1,
+      "response_difference_pp": 14.8,
+      "response_ratio": 1.336,
+      "response_direction": "higher",
+      "ymrs_change": null,
+      "placebo_ymrs_change": null,
+      "ymrs_difference_points": null,
+      "ymrs_direction": null
     }
   ]
 }

@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+import time
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
@@ -122,7 +123,7 @@ def primary_groups(study: dict) -> dict[str, PostedGroup] | None:
             raise ValueError("Unexpected posted results")
         return None
     protocol = study["protocolSection"]
-    if protocol["identificationModule"]["nctId"] != "NCT00868699":
+    if protocol["identificationModule"]["nctId"] not in {"NCT00868699", "NCT01396447"}:
         raise ValueError("Review newly posted results before extraction")
     [outcome] = [row for row in results["outcomeMeasures"] if row["type"] == "PRIMARY"]
     [endpoint] = protocol["outcomesModule"]["primaryOutcomes"]
@@ -131,7 +132,9 @@ def primary_groups(study: dict) -> dict[str, PostedGroup] | None:
         outcome["title"] != endpoint["measure"]
         or outcome["timeFrame"] != endpoint["timeFrame"]
         or outcome["timeFrame"] != "Baseline to Week 6"
-        or "MADRS" not in outcome["title"]
+        or not any(
+            t in outcome["title"] for t in ("MADRS", "Montgomery-Åsberg Depression Rating Scale")
+        )
         or outcome["paramType"] != "LEAST_SQUARES_MEAN"
         or outcome["reportingStatus"] != "POSTED"
         or denom["units"] != "Participants"
@@ -218,7 +221,10 @@ def pinned(pmids: set[str]) -> Snapshot:
 
 def fetch(client: httpx.Client, pmids: set[str]) -> dict:
     responses = {}
-    for pmid in sorted(pmids):
+    ordered = sorted(pmids)
+    for i, pmid in enumerate(ordered):
+        if i:
+            time.sleep(1.0)
         response = client.get(
             API,
             params={

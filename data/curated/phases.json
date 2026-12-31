@@ -13,7 +13,14 @@
       "result": "Mean changes were −15.4 and −16.1 points in the lower and higher quetiapine arms, −13.6 with lithium and −11.8 with placebo. Both quetiapine comparisons with placebo had P < 0.001. Lithium versus placebo had P = 0.123.",
       "drugs": ["Quetiapine", "Lithium"],
       "limitations": "The abstract pools bipolar I and II outcomes. The lithium comparison did not establish equivalence to placebo. The trial assessed acute symptoms.",
-      "locator": "Abstract, Method and Results, first sentence of Results. EMBOLDEN I, NCT00206141."
+      "locator": "Abstract, Method and Results, first sentence of Results. EMBOLDEN I, NCT00206141.",
+      "metric_type": "madrs_change",
+      "arms": [
+        {"label": "Quetiapine (lower)", "drug": "Quetiapine", "randomized": 265, "value": -15.4, "ci_low": null, "ci_high": null, "secondary_pct": null},
+        {"label": "Quetiapine (higher)", "drug": "Quetiapine", "randomized": 268, "value": -16.1, "ci_low": null, "ci_high": null, "secondary_pct": null},
+        {"label": "Lithium", "drug": "Lithium", "randomized": 136, "value": -13.6, "ci_low": null, "ci_high": null, "secondary_pct": null},
+        {"label": "Placebo", "drug": "Placebo", "randomized": 133, "value": -11.8, "ci_low": null, "ci_high": null, "secondary_pct": null}
+      ]
     },
     {
       "pmid": "24170180",
@@ -28,7 +35,35 @@
       "result": "Mean changes were −15.4 points in the lower lurasidone range, −15.4 in the higher range and −10.7 with placebo. Both lurasidone groups differed significantly from placebo.",
       "drugs": ["Lurasidone"],
       "limitations": "Matching rounded changes do not establish equivalence between the two groups. The study did not assess bipolar II depression or long-term recurrence.",
-      "locator": "Abstract, Method and Results, first sentence of Results on week 6 MADRS scores."
+      "locator": "Abstract, Method and Results, first sentence of Results on week 6 MADRS scores.",
+      "metric_type": "madrs_change",
+      "arms": [
+        {"label": "Lurasidone (lower)", "drug": "Lurasidone", "randomized": 166, "value": -15.4, "ci_low": null, "ci_high": null, "secondary_pct": null},
+        {"label": "Lurasidone (higher)", "drug": "Lurasidone", "randomized": 169, "value": -15.4, "ci_low": null, "ci_high": null, "secondary_pct": null},
+        {"label": "Placebo", "drug": "Placebo", "randomized": 170, "value": -10.7, "ci_low": null, "ci_high": null, "secondary_pct": null}
+      ]
+    },
+    {
+      "pmid": "26541814",
+      "doi": "10.1176/appi.ajp.2015.15020164",
+      "title": "An 8-Week Randomized, Double-Blind, Placebo-Controlled Evaluation of the Safety and Efficacy of Cariprazine in Patients With Bipolar I Depression.",
+      "label": "Durgam et al.",
+      "year": 2016,
+      "phase": "depression",
+      "population": "571 intent-to-treat adults with bipolar I disorder experiencing a major depressive episode",
+      "duration": "6 weeks (primary endpoint in an 8-week study)",
+      "outcome": "Least-squares mean difference versus placebo in MADRS total score change from baseline to week 6",
+      "result": "Compared with placebo, week 6 MADRS least-squares mean difference was −4.0 (95% CI −6.3 to −1.6; significant after multiple-comparison adjustment) for cariprazine 1.5 mg/day and −2.5 (95% CI −4.9 to −0.1; not significant after adjustment) for 3.0 mg/day. The 0.75 mg/day group was similar to placebo without a numerical estimate in the abstract.",
+      "drugs": ["Cariprazine"],
+      "limitations": "The abstract reports placebo-adjusted differences rather than individual arm means and omits the numerical difference for the 0.75 mg/day arm. The 3.0 mg/day difference was not statistically significant after multiple-comparison adjustment. Bipolar II depression was not studied.",
+      "locator": "Abstract, Method and Results, week 6 primary MADRS analysis. NCT01396447.",
+      "metric_type": "madrs_lsmd",
+      "arms": [
+        {"label": "Cariprazine 0.75 mg/d", "drug": "Cariprazine", "randomized": 140, "value": null, "ci_low": null, "ci_high": null, "secondary_pct": null},
+        {"label": "Cariprazine 1.5 mg/d", "drug": "Cariprazine", "randomized": 145, "value": -4.0, "ci_low": -6.3, "ci_high": -1.6, "secondary_pct": null},
+        {"label": "Cariprazine 3.0 mg/d", "drug": "Cariprazine", "randomized": 145, "value": -2.5, "ci_low": -4.9, "ci_high": -0.1, "secondary_pct": null},
+        {"label": "Placebo (reference)", "drug": "Placebo", "randomized": 141, "value": 0.0, "ci_low": null, "ci_high": null, "secondary_pct": null}
+      ]
     },
     {
       "pmid": "14628976",
@@ -43,7 +78,13 @@
       "result": "Median time to additional treatment was 200 days with lamotrigine, 170 days with lithium and 93 days with placebo. The authors reported a longer time for each active treatment than for placebo.",
       "drugs": ["Lamotrigine", "Lithium"],
       "limitations": "Only stabilized participants entered randomization. The abstract gives a single lamotrigine estimate. Time to intervention differs from the proportion with recurrence at a fixed date.",
-      "locator": "Abstract, Method and Results, first sentence of Results on intervention for any mood episode."
+      "locator": "Abstract, Method and Results, first sentence of Results on intervention for any mood episode.",
+      "metric_type": "median_days",
+      "arms": [
+        {"label": "Lamotrigine", "drug": "Lamotrigine", "randomized": null, "value": 200.0, "ci_low": null, "ci_high": null, "secondary_pct": null},
+        {"label": "Lithium", "drug": "Lithium", "randomized": null, "value": 170.0, "ci_low": null, "ci_high": null, "secondary_pct": null},
+        {"label": "Placebo", "drug": "Placebo", "randomized": null, "value": 93.0, "ci_low": null, "ci_high": null, "secondary_pct": null}
+      ]
     },
     {
       "pmid": "22054050",
@@ -58,7 +99,33 @@
       "result": "Compared with switching to placebo, the hazard ratio was 0.29 (95% CI 0.23–0.38) for continued quetiapine and 0.46 (95% CI 0.36–0.59) for switching to lithium.",
       "drugs": ["Quetiapine", "Lithium"],
       "limitations": "Only participants stabilized on quetiapine entered randomization. The trial stopped after a planned interim analysis. Hazard ratios do not give absolute risks. A 2014 correction addressed discontinuations in Figure 2.",
-      "locator": "Abstract, Method and Results. Table 3, Any Mood Event, final intent-to-treat analysis. Trial 144, NCT00314184."
+      "locator": "Abstract, Method and Results. Table 3, Any Mood Event, final intent-to-treat analysis. Trial 144, NCT00314184.",
+      "metric_type": "hazard_ratio",
+      "arms": [
+        {"label": "Quetiapine (continued)", "drug": "Quetiapine", "randomized": null, "value": 0.29, "ci_low": 0.23, "ci_high": 0.38, "secondary_pct": null},
+        {"label": "Lithium (switched)", "drug": "Lithium", "randomized": null, "value": 0.46, "ci_low": 0.36, "ci_high": 0.59, "secondary_pct": null},
+        {"label": "Placebo (reference)", "drug": "Placebo", "randomized": null, "value": 1.0, "ci_low": null, "ci_high": null, "secondary_pct": null}
+      ]
+    },
+    {
+      "pmid": "16449478",
+      "doi": "10.1176/appi.ajp.163.2.247",
+      "title": "Randomized, placebo-controlled trial of olanzapine as maintenance therapy in patients with bipolar I disorder responding to acute treatment with olanzapine.",
+      "label": "Tohen et al.",
+      "year": 2006,
+      "phase": "maintenance",
+      "population": "361 patients with bipolar I disorder achieving symptomatic remission after 6–12 weeks of open-label olanzapine for a manic or mixed episode",
+      "duration": "Up to 48 weeks after randomization",
+      "outcome": "Time to symptomatic relapse into any mood episode (YMRS ≥ 15, HAM-D ≥ 15, or hospitalization)",
+      "result": "Median time to symptomatic relapse into any mood episode was 174 days with olanzapine compared with 22 days with placebo. The relapse rate was 46.7% with olanzapine versus 80.1% with placebo.",
+      "drugs": ["Olanzapine"],
+      "limitations": "Only participants who remitted during open-label olanzapine entered randomization (enriched design). Relapse criteria and follow-up duration differ from other maintenance trials.",
+      "locator": "Abstract, Method and Results, primary relapse time and overall relapse rate.",
+      "metric_type": "median_days",
+      "arms": [
+        {"label": "Olanzapine", "drug": "Olanzapine", "randomized": 225, "value": 174.0, "ci_low": null, "ci_high": null, "secondary_pct": 46.7},
+        {"label": "Placebo", "drug": "Placebo", "randomized": 136, "value": 22.0, "ci_low": null, "ci_high": null, "secondary_pct": 80.1}
+      ]
     }
   ]
 }

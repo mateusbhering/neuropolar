@@ -8,11 +8,11 @@ import psycopg
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
-from . import assistant, registry
+from . import assistant, phases, registry
 from .evidence import Evidence
 from .phases import library
 from .search import Results, Search, search
-from .statistics import describe
+from .statistics import describe, describe_phases
 from .store import read_snapshot
 
 app = FastAPI(
@@ -62,6 +62,18 @@ def contrasts(data: Snapshot):
 @app.get("/api/statistics")
 def statistics(data: Snapshot):
     return describe(data[0], data[1])
+
+
+@app.get("/api/phases")
+def phase_studies(data: Snapshot):
+    try:
+        digest, extension = phases.phase_snapshot()
+        from .pubmed import validate_lock
+
+        validate_lock(phases.LOCK, digest, extension.studies)
+        return describe_phases(digest, extension)
+    except (ValueError, OSError) as exc:
+        raise HTTPException(503, "Phase evidence verification failed.") from exc
 
 
 @app.get("/api/registry")

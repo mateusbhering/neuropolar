@@ -49,3 +49,43 @@ DailyMed. [Lamictal (lamotrigine), US prescribing information](https://dailymed.
 ## 12
 
 DailyMed. [Latuda (lurasidone hydrochloride), US prescribing information](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=afad3051-9df2-4c54-9684-e8262a133af8). Revised January 2025. Section 12.1 describes proposed dopamine and serotonin receptor effects. Section 12.3 covers metabolism via CYP3A4.
+
+## 13
+
+Tohen M, Vieta E, Goodwin GM, Sun B, Amsterdam JD, Banov M, et al. Olanzapine versus divalproex versus placebo in the treatment of mild to moderate mania: a randomized, 12-week, double-blind study. J Clin Psychiatry. 2008 Nov, 69(11), 1776–1789. [PMID 19014751](https://pubmed.ncbi.nlm.nih.gov/19014751/) · [DOI 10.4088/jcp.v69n1113](https://doi.org/10.4088/jcp.v69n1113). See abstract, Methods and Results, week-3 YMRS analysis (NCT00094549).
+
+## 14
+
+Bowden CL, Swann AC, Calabrese JR, Rubenfaer LM, Wozniak PJ, Collins MA, et al. A randomized, placebo-controlled, multicenter study of divalproex sodium extended release in the treatment of acute mania. J Clin Psychiatry. 2006 Oct, 67(10), 1501–1510. [PMID 17107240](https://pubmed.ncbi.nlm.nih.gov/17107240/) · [DOI 10.4088/jcp.v67n1003](https://doi.org/10.4088/jcp.v67n1003). See abstract, Methods and Results, day-21 Mania Rating Scale (MRS) response rates (NCT00060905).
+
+## 15
+
+Weisler RH, Kalali AH, Ketter TA, SPD417 Study Group. A multicenter, randomized, double-blind, placebo-controlled trial of extended-release carbamazepine capsules as monotherapy for bipolar disorder patients with manic or mixed episodes. J Clin Psychiatry. 2004 Apr, 65(4), 478–484. [PMID 15119909](https://pubmed.ncbi.nlm.nih.gov/15119909/) · [DOI 10.4088/jcp.v65n0405](https://doi.org/10.4088/jcp.v65n0405). See abstract, Methods and Results, week-3 YMRS responder rates.
+
+## 16
+
+Sachs GS, Greenberg WM, Starace A, Lu K, Ruth A, Laszlovszky I, et al. Cariprazine in the treatment of acute mania in bipolar I disorder: a double-blind, placebo-controlled, phase III trial. J Affect Disord. 2015 Mar, 174, 296–302. [PMID 25532076](https://pubmed.ncbi.nlm.nih.gov/25532076/) · [DOI 10.1016/j.jad.2014.11.018](https://doi.org/10.1016/j.jad.2014.11.018). See abstract, Methods and Results, week-3 YMRS response criteria.
+
+## 17
+
+Durgam S, Earley W, Lipschitz A, Guo H, Laszlovszky I, Németh G, et al. An 8-Week Randomized, Double-Blind, Placebo-Controlled Evaluation of the Safety and Efficacy of Cariprazine in Patients With Bipolar I Depression. Am J Psychiatry. 2016 Mar, 173(3), 271–281. [PMID 26541814](https://pubmed.ncbi.nlm.nih.gov/26541814/) · [DOI 10.1176/appi.ajp.2015.15020164](https://doi.org/10.1176/appi.ajp.2015.15020164). See abstract, Methods and Results, week-6 MADRS primary analysis (NCT01396447).
+
+## 18
+
+Tohen M, Calabrese JR, Sachs GS, Banov MD, Detke HC, Risser R, et al. Randomized, placebo-controlled trial of olanzapine as maintenance therapy in patients with bipolar I disorder responding to acute treatment with olanzapine. Am J Psychiatry. 2006 Feb, 163(2), 247–256. [PMID 16449478](https://pubmed.ncbi.nlm.nih.gov/16449478/) · [DOI 10.1176/appi.ajp.163.2.247](https://doi.org/10.1176/appi.ajp.163.2.247). See abstract, Methods and Results, median time to symptomatic relapse and relapse rate.
+
+## 19
+
+DailyMed. [Depakote ER (divalproex sodium extended-release tablets), US prescribing information](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0dc024ce-efc8-4690-7cb5-639c728fccac). Sections 12.1 and 12.3 cover gastrointestinal dissociation to valproate, unestablished therapeutic mechanism, GABA hypothesis in epilepsy and absorption/bioavailability.
+
+## 20
+
+DailyMed. [Zyprexa (olanzapine), US prescribing information](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b418946a-1ab4-4d89-a012-d94fc361a3c4). Sections 12.1 and 12.3 cover unclear mechanism, proposed dopamine and serotonin 5-HT2 antagonism, extensive first-pass metabolism and elimination half-life.
+
+## 21
+
+DailyMed. [Equetro (carbamazepine extended-release capsules), US prescribing information](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=be478f3c-40f6-47cc-8ab9-f420a9372b1c). Sections 12.1 and 12.3 cover unclear mechanism in bipolar mania, protein binding and hepatic CYP3A4 metabolism to carbamazepine-10,11-epoxide.
+
+## 22
+
+DailyMed. [Vraylar (cariprazine capsules), US prescribing information](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b5f7c65-aa2d-452a-b3db-bc85c06ff12f). Sections 12.1 and 12.3 cover unknown mechanism, proposed D2/5-HT1A partial agonism and 5-HT2A antagonism, and active metabolites DCAR and DDCAR (half-life ~1–3 weeks).

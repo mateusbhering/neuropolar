@@ -24,12 +24,17 @@ def data():
         ("https://doi.org/10.4088/jcp.11M06878", {"22054050"}),
         ("Young", {"20122369"}),
         ("lítio e quetiapina", {"20122369", "15669897", "22054050"}),
-        ("MADRS", {"20122369", "24170180"}),
+        ("MADRS", {"20122369", "24170180", "26541814"}),
         ("maintenance lithium", {"14628976", "22054050"}),
-        ("mania", {"15669897", "18835043"}),
+        ("mania", {"15119909", "15669897", "17107240", "18835043", "19014751", "25532076"}),
+        ("valproato", {"17107240", "19014751"}),
+        ("olanzapina", {"16449478", "19014751"}),
+        ("carbamazepina", {"15119909"}),
+        ("cariprazina", {"25532076", "26541814"}),
         ("NCT00314184", {"22054050"}),
+        ("NCT01396447", {"26541814"}),
         ("bipolar II", {"20122369"}),
-        ("depressão bipolar", {"20122369", "24170180"}),
+        ("depressão bipolar", {"20122369", "24170180", "26541814"}),
         ("aripiprazole vs quetiapine", set()),
         ("nonexistent lithium", set()),
         ("10.4088/wrong", set()),
@@ -51,7 +56,7 @@ def test_no_advice(data, query):
 
 
 def test_preserve_unknowns_and_phase_boundaries(data):
-    assert len(data.studies) == 6
+    assert len(data.studies) == 12
     study = next(s for s in data.studies if s.pmid == "15669897")
     assert "Lithium not reported" in study.result
     assert "Placebo -6.7" in study.result
@@ -96,8 +101,10 @@ async def test_integrated_routes(monkeypatch, tmp_path):
     )
     async with AsyncClient(transport=ASGITransport(app=api.app), base_url="http://test") as web:
         r = await web.post("/api/search", json={"phase": "maintenance"})
-        assert r.status_code == 200 and r.json()["total"] == 2
+        assert r.status_code == 200 and r.json()["total"] == 3
         assert r.json()["status"] == "browse"
+        ph = await web.get("/api/phases")
+        assert ph.status_code == 200 and len(ph.json()["studies"]) == 6
         for payload in ({"query": "X" * 251}, {"phase": "mix"}, {"age": 22}):
             assert (await web.post("/api/search", json=payload)).status_code == 422
         stats = (await web.get("/api/statistics")).json()

@@ -7,6 +7,22 @@
     "doi": "10.1016/j.jad.2008.05.014",
     "note": "Reported events included akathisia with aripiprazole and tremor with lithium. The abstract does not separate week-3 event rates from later follow-up."
   },
+  "19014751": {
+    "doi": "10.4088/jcp.v69n1113",
+    "note": "At 12 weeks, olanzapine was associated with greater increases in weight, glucose, triglycerides, cholesterol, uric acid and prolactin compared with divalproex, whereas divalproex was associated with decreases in leukocytes and platelets. Week-3 event rates for all adverse events are not reported by group in the abstract."
+  },
+  "17107240": {
+    "doi": "10.4088/jcp.v67n1003",
+    "note": "The authors list somnolence, dizziness and gastrointestinal complaints with divalproex ER. The abstract does not report group-specific adverse event frequencies."
+  },
+  "15119909": {
+    "doi": "10.4088/jcp.v65n0405",
+    "note": "The authors report that dizziness, nausea and somnolence occurred more frequently with extended-release carbamazepine than with placebo. The abstract does not give per-arm event frequencies."
+  },
+  "25532076": {
+    "doi": "10.1016/j.jad.2014.11.018",
+    "note": "The authors list akathisia, extrapyramidal disorder, tremor, dyspepsia and vomiting as the most common cariprazine-related adverse events, with small mean metabolic changes. The abstract does not report exact per-group event rates."
+  },
   "20122369": {
     "doi": "10.4088/JCP.08m04995gre",
     "note": "The authors list somnolence, dry mouth and dizziness in the quetiapine groups and nausea in the lithium group. The abstract gives no group-specific frequencies for these events."
@@ -15,6 +31,10 @@
     "doi": "10.1176/appi.ajp.2013.13070984",
     "note": "Over six weeks, 6.6% in the lower lurasidone range, 5.9% in the higher range and 6.5% in the placebo group discontinued because of adverse events. These percentages measure discontinuation, not the frequency of all events."
   },
+  "26541814": {
+    "doi": "10.1176/appi.ajp.2015.15020164",
+    "note": "The authors list akathisia and insomnia as the most common adverse events with cariprazine and note slightly greater weight gain than with placebo. Exact group-specific event frequencies are omitted from the abstract."
+  },
   "14628976": {
     "doi": "10.4088/jcp.v64n0906",
     "note": "Headache was the most commonly reported adverse event in each group. The abstract gives no percentages for headache. Similar ordering does not establish similar frequency."
@@ -22,5 +42,9 @@
   "22054050": {
     "doi": "10.4088/JCP.11m06878",
     "note": "The randomized safety total in Table 7 conflicts with both the text and the sum of the three group sizes. We excluded those safety figures from calculations. The published correction concerns Figure 2."
+  },
+  "16449478": {
+    "doi": "10.1176/appi.ajp.163.2.247",
+    "note": "Weight gain was the most common emergent event: mean gain was 3.1 kg during open-label olanzapine, followed during double-blind maintenance by an additional 1.0 kg gain with continued olanzapine versus a 2.0 kg mean loss with placebo. Overall adverse event frequencies are not listed in the abstract."
   }
 }

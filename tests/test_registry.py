@@ -10,14 +10,20 @@ from neuropolar import phases, pubmed, registry
 def test_publication_and_registry_counts_are_separate():
     data = phases.library(pubmed.check_lock()[1])
     db = registry.pinned({s.pmid for s in data.studies})
-    assert len(db.publications) == 6 and len(db.registrations) == 4
+    assert len(db.publications) == 12 and len(db.registrations) == 7
     assert {k: v.relationship for k, v in db.publications.items()} == {
-        "15669897": "unresolved",
         "14628976": "unresolved",
+        "15119909": "unresolved",
+        "15669897": "unresolved",
+        "16449478": "unresolved",
+        "17107240": "direct",
         "18835043": "indirect",
+        "19014751": "direct",
         "20122369": "direct",
         "22054050": "direct",
         "24170180": "direct",
+        "25532076": "unresolved",
+        "26541814": "direct",
     }
     assert db.registrations["NCT00206141"].enrollment_type is None
     assert db.registrations["NCT00095511"].primary_groups is None
@@ -29,6 +35,9 @@ def test_publication_and_registry_counts_are_separate():
         "Lurasidone High Arm": (162, -15.4),
         "Lurasidone Low Arm": (161, -15.4),
     }
+    cariprazine = db.registrations["NCT01396447"]
+    assert cariprazine.enrollment == 584
+    assert sum(g.analyzed for g in cariprazine.primary_groups.values()) == 571
 
 
 def test_cached_registry():

@@ -82,18 +82,12 @@ def test_no_partial_sources():
 
 def test_layer_drift():
     digest, ev = snapshot()
-    silver = []
-    gold = []
-    for study in ev.studies:
-        for a in study.arms:
-            silver.append(dict(source_sha256=digest, pmid=study.pmid, day=21, **a.model_dump()))
-    for index, control, diff in [
-        (0, 34.4, 12.4),
-        (1, 34.4, 11.4),
-        (3, 27.4, 25.9),
-        (4, 27.4, None),
-    ]:
-        gold.append(dict(silver[index], placebo_response_pct=control, response_difference_pp=diff))
+    silver = [
+        dict(source_sha256=digest, pmid=study.pmid, day=21, **a.model_dump())
+        for study in ev.studies
+        for a in study.arms
+    ]
+    gold = [dict(source_sha256=digest, **row) for row in store.expected_contrasts(ev)]
     store.verify_layers(digest, ev, silver, gold)
     with pytest.raises(ValueError, match="Silver"):
         store.verify_layers(digest, ev, silver + [silver[0]], gold)
@@ -170,9 +164,9 @@ async def test_lab_uses_separate_corpora(monkeypatch, client):
     assert doc["lakehouse"] == {
         "revision": digest,
         "bronze": 1,
-        "silver": 6,
-        "gold": 4,
-        "missing": 1,
+        "silver": 15,
+        "gold": 9,
+        "missing": 3,
     }
     r = doc["screening"]
     assert r["panel"] == len(Path("data/curated/screening_pmids.txt").read_text().splitlines())

@@ -32,6 +32,23 @@ EXTRACTED = {
         "Lithium": (160, -12.0, 45.8),
         "Aripiprazole": (155, -12.6, 46.8),
     },
+    "19014751": {
+        "Olanzapine": (215, -9.4, None),
+        "Divalproex": (201, None, None),
+        "Placebo": (105, -7.4, None),
+    },
+    "17107240": {
+        "Divalproex": (192, None, 48.0),
+        "Placebo": (185, None, 34.0),
+    },
+    "15119909": {
+        "Carbamazepine": (101, None, 41.5),
+        "Placebo": (103, None, 22.4),
+    },
+    "25532076": {
+        "Cariprazine": (158, None, 58.9),
+        "Placebo": (154, None, 44.1),
+    },
 }
 
 
@@ -130,20 +147,22 @@ def verify(raw: bytes, evidence: Evidence) -> dict:
     sections = abstract_sections(raw, evidence.studies)
     for study in evidence.studies:
         methods, findings = sections[study.pmid]
-        if not any(t in methods.lower() for t in ("day 21", "week 3")):
+        if not any(t in methods.lower() for t in ("day 21", "21 days", "week 3", "3 weeks")):
             raise ValueError("Timepoint missing from abstract")
         # A second extraction of day-21 values prevents plausible permutations that token checks miss.
         expected = EXTRACTED.get(study.pmid)
         actual = {a.drug: (a.randomized, a.ymrs_change, a.response_pct) for a in study.arms}
         if expected != actual:
             raise ValueError(f"Arm-specific abstract reconciliation failed for {study.pmid}")
+        combined = re.sub(r"\s*=\s*", "=", f"{study.title} {methods} {findings}".lower())
         for arm in study.arms:
-            tokens = [arm.drug.lower()]
-            if arm.randomized is not None:
-                tokens.append(f"n={arm.randomized}")
-            if not all(t in methods.lower() for t in tokens):
+            if arm.drug.lower() not in f"{study.title} {methods}".lower():
                 raise ValueError(f"Missing arm information for {arm.drug}")
-            if arm.response_pct is not None and f"{arm.response_pct}%" not in findings:
+            if arm.randomized is not None and f"n={arm.randomized}" not in combined:
+                raise ValueError(f"Missing arm information for {arm.drug}")
+            if arm.response_pct is not None and not any(
+                token in findings for token in (f"{arm.response_pct}%", f"{arm.response_pct:g}%")
+            ):
                 raise ValueError(f"Missing percentage for {arm.drug}")
             if arm.ymrs_change is not None and str(arm.ymrs_change) not in findings:
                 raise ValueError(f"Missing change for {arm.drug}")

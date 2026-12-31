@@ -8,6 +8,15 @@
     },
     "results_sha256": "86fd9ab68505ad94c4ba11ba4fa60efdc70b2aba7e9cad4beba25467af547084"
   },
+  "15119909": {
+    "excerpts": {
+      "response": {
+        "start": 318,
+        "text": "At end point, the responder rate (patients with at least a 50% decrease in YMRS score) also favored ERC-CBZ (41.5% vs. 22.4%; p =.0074)."
+      }
+    },
+    "results_sha256": "08f1d67aef68a10dc4c0ebbfce46da352cc365607c0b9d8177ae72a091958d5d"
+  },
   "15669897": {
     "excerpts": {
       "response": {
@@ -21,6 +30,24 @@
     },
     "results_sha256": "56743317bf6f95387c17bb244ec355f34ad1a6213baa6149385b0f12f68f5a68"
   },
+  "16449478": {
+    "excerpts": {
+      "recurrence": {
+        "start": 0,
+        "text": "Time to symptomatic relapse into any mood episode was significantly longer among patients receiving olanzapine (a median of 174 days, compared with a median of 22 days in patients receiving placebo)."
+      }
+    },
+    "results_sha256": "177435bae1a6b5991fdd5ad55232fc5e8ab0264398f2c1e3b35634941191f225"
+  },
+  "17107240": {
+    "excerpts": {
+      "response": {
+        "start": 273,
+        "text": "achieving at least 50% improvement from baseline in MRS was significantly higher in patients receiving divalproex ER (48%) than in patients receiving placebo (34%) (p = .012)."
+      }
+    },
+    "results_sha256": "ea865d9feee3bf8e77d3bbe0bacf563be5a054489b77fc771e2713d5c14b575e"
+  },
   "18835043": {
     "excerpts": {
       "response": {
@@ -33,6 +60,15 @@
       }
     },
     "results_sha256": "d1188e2c670701cbbf8c0f10e3b7c763c832a04b09e6c1937316c7d94f32cc51"
+  },
+  "19014751": {
+    "excerpts": {
+      "ymrs": {
+        "start": 0,
+        "text": "After 3 weeks of treatment, olanzapine-treated (N = 215) and placebo-treated (N = 105) patients significantly differed in YMRS baseline-to-endpoint total score change (p = .034; least squares [LS] mean: -9.4 and -7.4, respectively)."
+      }
+    },
+    "results_sha256": "c8712dafcf53efc5cd8a6968d204c9648b3756725e0810e182a0a48e81f6b73c"
   },
   "20122369": {
     "excerpts": {
@@ -60,5 +96,23 @@
       }
     },
     "results_sha256": "911fccc41b8c8c214472f7dc09d3b99de6be993076b4b92706b080d67cb89180"
+  },
+  "25532076": {
+    "excerpts": {
+      "response": {
+        "start": 413,
+        "text": "superiority over placebo on YMRS response (≥50% improvement: cariprazine, 58.9%; placebo, 44.1%; P=0.0097)"
+      }
+    },
+    "results_sha256": "7ff188f9c17ca7062b4a702e0d36892f3ac8e14e7b4f37f76f161eb27e051d1d"
+  },
+  "26541814": {
+    "excerpts": {
+      "madrs": {
+        "start": 158,
+        "text": "Cariprazine at 1.5 mg/day showed significantly greater improvement on MADRS total score change from baseline to week 6 compared with placebo; the least squares mean difference was -4.0 (95% CI=-6.3, -1.6; significant after adjustment for multiple comparisons)."
+      }
+    },
+    "results_sha256": "77effd22cc8d7d7d58d336c8348ffd74bbd9aba5e1519054b0528eb1f3c22545"
   }
 }

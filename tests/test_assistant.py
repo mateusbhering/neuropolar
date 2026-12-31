@@ -33,15 +33,23 @@ def test_retrieved_findings_stay_bound_to_their_source():
             elif paper.pmid == "15669897":
                 assert "Lithium not reported" in item.statement
                 assert ("53.3%" if item.topic == "response" else "-14.6") in item.statement
-            else:
+            elif paper.pmid == "18835043":
                 assert ("45.8%" if item.topic == "response" else "-12.0") in item.statement
+            elif paper.pmid == "19014751":
+                assert "Divalproex not reported" in item.statement and "-9.4" in item.statement
+            elif paper.pmid == "17107240":
+                assert "48.0%" in item.statement and "34.0%" in item.statement
+            elif paper.pmid == "15119909":
+                assert "41.5%" in item.statement and "22.4%" in item.statement
+            elif paper.pmid == "25532076":
+                assert "58.9%" in item.statement and "44.1%" in item.statement
 
 
 def test_verified_excerpt_offsets(monkeypatch, tmp_path):
     if not pubmed.CACHE.exists() or not phases.CACHE.exists():
         pytest.skip("Run make ingest to check exact source offsets")
     selections = passages.load(verify_cache=True)
-    assert sum(len(row.excerpts) for row in selections.values()) == 8
+    assert sum(len(row.excerpts) for row in selections.values()) == 14
     raw = json.loads(passages.SOURCE.read_text())
     raw["15669897"]["excerpts"]["response"]["start"] += 1
     replace_corpus(monkeypatch, tmp_path, raw)

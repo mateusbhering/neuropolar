@@ -64,18 +64,23 @@ def test_delta_round_trip(tmp_path):
         gold = build(spark, SOURCE, output=tmp_path)
         first = gold.orderBy("pmid", "drug").collect()
         assert {(r.pmid, r.drug): r.response_difference_pp for r in first} == {
+            ("15119909", "Carbamazepine"): 19.1,
             ("15669897", "Lithium"): None,
             ("15669897", "Quetiapine"): 25.9,
+            ("17107240", "Divalproex"): 14.0,
             ("18835043", "Aripiprazole"): 12.4,
             ("18835043", "Lithium"): 11.4,
+            ("19014751", "Divalproex"): None,
+            ("19014751", "Olanzapine"): None,
+            ("25532076", "Cariprazine"): 14.8,
         }
         second = build(spark, SOURCE, output=tmp_path).orderBy("pmid", "drug").collect()
         assert first == second
-        assert len(first) == 4
+        assert len(first) == 9
         (bronze,) = read("bronze_source").collect()
         assert bronze.raw_json.encode("utf-8") == payload
         arms = read("silver_arms").collect()
-        assert len(arms) == 6
+        assert len(arms) == 15
         assert all(r.source_sha256 == digest for r in [bronze, *arms, *second])
         assert all(r.doi and r.pmid in r.source_url for r in [*arms, *second])
     finally:

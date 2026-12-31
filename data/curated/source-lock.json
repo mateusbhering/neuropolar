@@ -1,15 +1,35 @@
 {
-  "curated_sha256": "e09e33f4b6e2f548ec92a1c4cb5c7023abdbdc8d7de53118321e27826ad03642",
+  "curated_sha256": "3a29f08bf79d2a734a361991645b6cd5f7d5984874d2760d26c7739d6b7debc3",
   "sources": {
-    "18835043": {
-      "url": "https://pubmed.ncbi.nlm.nih.gov/18835043/",
-      "abstract_methods_sha256": "169c1719347e9044757d40a35e8054a286d9292fcc5a7c60907b78da5b349003",
-      "abstract_results_sha256": "d1188e2c670701cbbf8c0f10e3b7c763c832a04b09e6c1937316c7d94f32cc51"
+    "15119909": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/15119909/",
+      "abstract_methods_sha256": "4da06ad3b3fa85f3a4865a29d7d2074d448623654f8c210072f862983081cc07",
+      "abstract_results_sha256": "08f1d67aef68a10dc4c0ebbfce46da352cc365607c0b9d8177ae72a091958d5d"
     },
     "15669897": {
       "url": "https://pubmed.ncbi.nlm.nih.gov/15669897/",
       "abstract_methods_sha256": "493121d6f71806f756b08127c1a785e2c56ddeb28979b0db362ca3ad254932c6",
       "abstract_results_sha256": "56743317bf6f95387c17bb244ec355f34ad1a6213baa6149385b0f12f68f5a68"
+    },
+    "17107240": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17107240/",
+      "abstract_methods_sha256": "4a6a1353ac595e4190fe0bea23f56f77801086ccb51e418a3d78a797c90da7dc",
+      "abstract_results_sha256": "ea865d9feee3bf8e77d3bbe0bacf563be5a054489b77fc771e2713d5c14b575e"
+    },
+    "18835043": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/18835043/",
+      "abstract_methods_sha256": "169c1719347e9044757d40a35e8054a286d9292fcc5a7c60907b78da5b349003",
+      "abstract_results_sha256": "d1188e2c670701cbbf8c0f10e3b7c763c832a04b09e6c1937316c7d94f32cc51"
+    },
+    "19014751": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19014751/",
+      "abstract_methods_sha256": "fef80099737cb710a451daf60953aa2536a19c54ef1430103c3de4257ffc8873",
+      "abstract_results_sha256": "c8712dafcf53efc5cd8a6968d204c9648b3756725e0810e182a0a48e81f6b73c"
+    },
+    "25532076": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25532076/",
+      "abstract_methods_sha256": "ad0999cab12efb82f95db4936be384efb4a86900231117583693b2159a8b2bbc",
+      "abstract_results_sha256": "7ff188f9c17ca7062b4a702e0d36892f3ac8e14e7b4f37f76f161eb27e051d1d"
     }
   },
   "review": "abstract-only, human review pending"

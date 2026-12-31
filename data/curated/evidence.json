@@ -31,6 +31,67 @@
         {"drug": "Lithium", "randomized": null, "response_pct": null, "ymrs_change": null},
         {"drug": "Placebo", "randomized": null, "response_pct": 27.4, "ymrs_change": -6.7}
       ]
+    },
+    {
+      "pmid": "19014751",
+      "doi": "10.4088/jcp.v69n1113",
+      "title": "Olanzapine versus divalproex versus placebo in the treatment of mild to moderate mania: a randomized, 12-week, double-blind study.",
+      "label": "Tohen et al.",
+      "year": 2008,
+      "population": "521 patients with mild to moderate mania across private practices, hospitals, and university clinics",
+      "outcome": "Mean change in Young Mania Rating Scale (YMRS) total score",
+      "day": 21,
+      "notes": "Week 3 least-squares mean YMRS change. The abstract omits numerical week-3 divalproex YMRS change and response percentages; divalproex did not differ significantly from placebo or olanzapine at week 3. Week 12 extension results are excluded.",
+      "arms": [
+        {"drug": "Olanzapine", "randomized": 215, "response_pct": null, "ymrs_change": -9.4},
+        {"drug": "Divalproex", "randomized": 201, "response_pct": null, "ymrs_change": null},
+        {"drug": "Placebo", "randomized": 105, "response_pct": null, "ymrs_change": -7.4}
+      ]
+    },
+    {
+      "pmid": "17107240",
+      "doi": "10.4088/jcp.v67n1003",
+      "title": "A randomized, placebo-controlled, multicenter study of divalproex sodium extended release in the treatment of acute mania.",
+      "label": "Bowden et al.",
+      "year": 2006,
+      "population": "377 hospitalized patients with acute mania",
+      "outcome": "Mania Rating Scale (MRS) — ≥50% improvement response at day 21 (distinct from YMRS)",
+      "day": 21,
+      "notes": "Day 21 response defined as ≥50% improvement from baseline on the Mania Rating Scale (MRS), not YMRS. Divalproex extended-release (ER) was evaluated. The abstract omits numerical mean MRS score changes.",
+      "arms": [
+        {"drug": "Divalproex", "randomized": 192, "response_pct": 48.0, "ymrs_change": null},
+        {"drug": "Placebo", "randomized": 185, "response_pct": 34.0, "ymrs_change": null}
+      ]
+    },
+    {
+      "pmid": "15119909",
+      "doi": "10.4088/jcp.v65n0405",
+      "title": "A multicenter, randomized, double-blind, placebo-controlled trial of extended-release carbamazepine capsules as monotherapy for bipolar disorder patients with manic or mixed episodes.",
+      "label": "Weisler et al.",
+      "year": 2004,
+      "population": "204 patients with DSM-IV bipolar disorder experiencing manic or mixed episodes",
+      "outcome": "Young Mania Rating Scale (YMRS) — ≥50% decrease responder rate at week 3",
+      "day": 21,
+      "notes": "Week 3 last-observation-carried-forward responder rate (≥50% YMRS decrease) with extended-release carbamazepine capsules (ERC-CBZ). The abstract omits numerical mean YMRS score changes.",
+      "arms": [
+        {"drug": "Carbamazepine", "randomized": 101, "response_pct": 41.5, "ymrs_change": null},
+        {"drug": "Placebo", "randomized": 103, "response_pct": 22.4, "ymrs_change": null}
+      ]
+    },
+    {
+      "pmid": "25532076",
+      "doi": "10.1016/j.jad.2014.11.018",
+      "title": "Cariprazine in the treatment of acute mania in bipolar I disorder: a double-blind, placebo-controlled, phase III trial.",
+      "label": "Sachs et al.",
+      "year": 2015,
+      "population": "312 patients with acute mania in bipolar I disorder",
+      "outcome": "Young Mania Rating Scale (YMRS) — ≥50% improvement response at week 3",
+      "day": 21,
+      "notes": "Week 3 response defined as ≥50% YMRS improvement with cariprazine 3–12 mg/day. The abstract omits numerical mean YMRS score changes (reporting P = 0.0004 versus placebo).",
+      "arms": [
+        {"drug": "Cariprazine", "randomized": 158, "response_pct": 58.9, "ymrs_change": null},
+        {"drug": "Placebo", "randomized": 154, "response_pct": 44.1, "ymrs_change": null}
+      ]
     }
   ]
 }

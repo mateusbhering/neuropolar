@@ -59,16 +59,22 @@ TOPICS = {
     "intervention": "intervention",
     "intervencao": "intervention",
     "recurrence": "recurrence",
+    "relapse": "recurrence",
     "hr": "recurrence",
 }
-TIME = {"day21": "mania", "week3": "mania", "week6": "24170180", "week8": "20122369"}
+TIME = {
+    "day21": {"mania"},
+    "week3": {"mania"},
+    "week6": {"24170180", "26541814"},
+    "week8": {"20122369"},
+}
 
 
 def keywords(text: str) -> set[str]:
     text = re.sub(r"\byoung mania rating scale\b", "ymrs", text)
     text = re.sub(r"\b(?:hazard ratios?|razao de riscos)\b", "hr", text)
     text = re.sub(
-        r"\b(?:time to|tempo ate(?: a)?|median time to) (intervention|recurrence|recorrencia|intervencao)\b",
+        r"\b(?:time to|tempo ate(?: a)?|median time to) (intervention|recurrence|relapse|recorrencia|intervencao)\b",
         r"\1",
         text,
     )
@@ -78,7 +84,7 @@ def keywords(text: str) -> set[str]:
     text = re.sub(r"\b(?:day|dia)\s*(\d+)\b|\b(\d+) (?:days|dias)\b", r"day\1\2", text)
     text = re.sub(r"\bpmid\s*:?\s*(\d+)\b", r"\1", text)
     text = re.sub(r"\bembolden i\b", "embolden", text)
-    text = re.sub(r"\btrial 144\b", "weisler", text)
+    text = re.sub(r"\btrial 144\b", "22054050", text)
     return {ALIASES.get(w, w) for w in re.findall(r"[a-z0-9]+", text) if w not in FRAME}
 
 
@@ -125,7 +131,7 @@ def answer(request: Question, evidence: Evidence) -> Answer:
         if entry.phase != "maintenance":
             identifiers.update({"acute", "aguda", "agudo"})
         drugs = {name.lower() for name in entry.drugs}
-        identifiers.update(key for key, value in TIME.items() if value in identifiers)
+        identifiers.update(key for key, values in TIME.items() if values & identifiers)
         if entry.pmid == "20122369":
             identifiers.add("embolden")
 

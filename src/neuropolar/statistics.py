@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .evidence import Evidence
+from .phases import Library
 from .pubmed import check_lock
 
 REPORT = Path("reports/contrasts.json")
@@ -126,6 +127,96 @@ def describe(revision: str, evidence: Evidence) -> dict:
             "Clinical and statistical review pending."
         ),
         "contrasts": sorted(rows, key=lambda row: (row["pmid"], row["drug"])),
+    }
+
+
+def describe_phases(revision: str, data: Library) -> dict:
+    """Build structured within-study placebo contrasts for depression and maintenance trials."""
+    studies = []
+    for entry in data.studies:
+        if entry.phase == "mania":
+            continue
+        control = next(arm for arm in entry.arms if arm.drug.casefold() == "placebo")
+        contrasts = []
+        for arm in entry.arms:
+            if arm is control:
+                continue
+            if entry.metric_type == "madrs_change":
+                diff = _difference(arm.value, control.value)
+                contrasts.append(
+                    {
+                        "label": arm.label,
+                        "drug": arm.drug,
+                        "value": arm.value,
+                        "placebo_value": control.value,
+                        "difference": diff,
+                        "ci_low": None,
+                        "ci_high": None,
+                        "secondary_pct": None,
+                        "placebo_secondary_pct": None,
+                        "secondary_difference_pp": None,
+                    }
+                )
+            elif entry.metric_type == "madrs_lsmd":
+                contrasts.append(
+                    {
+                        "label": arm.label,
+                        "drug": arm.drug,
+                        "value": arm.value,
+                        "placebo_value": 0.0,
+                        "difference": arm.value,
+                        "ci_low": arm.ci_low,
+                        "ci_high": arm.ci_high,
+                        "secondary_pct": None,
+                        "placebo_secondary_pct": None,
+                        "secondary_difference_pp": None,
+                    }
+                )
+            elif entry.metric_type == "median_days":
+                diff = _difference(arm.value, control.value)
+                sec_diff = _difference(arm.secondary_pct, control.secondary_pct)
+                contrasts.append(
+                    {
+                        "label": arm.label,
+                        "drug": arm.drug,
+                        "value": arm.value,
+                        "placebo_value": control.value,
+                        "difference": diff,
+                        "ci_low": None,
+                        "ci_high": None,
+                        "secondary_pct": arm.secondary_pct,
+                        "placebo_secondary_pct": control.secondary_pct,
+                        "secondary_difference_pp": sec_diff,
+                    }
+                )
+            elif entry.metric_type == "hazard_ratio":
+                contrasts.append(
+                    {
+                        "label": arm.label,
+                        "drug": arm.drug,
+                        "value": arm.value,
+                        "placebo_value": 1.0,
+                        "difference": None,
+                        "ci_low": arm.ci_low,
+                        "ci_high": arm.ci_high,
+                        "secondary_pct": None,
+                        "placebo_secondary_pct": None,
+                        "secondary_difference_pp": None,
+                    }
+                )
+        studies.append(
+            {
+                **entry.model_dump(),
+                "contrasts": contrasts,
+            }
+        )
+    return {
+        "revision": revision,
+        "limitations": (
+            "Abstract estimates only. Compare active arms only against each study's own placebo. "
+            "Do not pool across phases, scales or trial designs. Human clinical and statistical review pending."
+        ),
+        "studies": studies,
     }
 
 

@@ -16,6 +16,53 @@ SOURCE = Path("data/curated/phases.json")
 LOCK = Path("data/curated/phases-lock.json")
 CACHE = Path("data/raw/phases.xml")
 Phase = Literal["mania", "depression", "maintenance"]
+MetricType = Literal["madrs_change", "madrs_lsmd", "median_days", "hazard_ratio"]
+
+# Independent arm-level ledger for depression and maintenance abstracts.
+# Fields: randomized/ITT count, primary value, ci_low, ci_high, secondary_pct.
+EXTRACTED_PHASES = {
+    "20122369": {
+        "Quetiapine (lower)": (265, -15.4, None, None, None),
+        "Quetiapine (higher)": (268, -16.1, None, None, None),
+        "Lithium": (136, -13.6, None, None, None),
+        "Placebo": (133, -11.8, None, None, None),
+    },
+    "24170180": {
+        "Lurasidone (lower)": (166, -15.4, None, None, None),
+        "Lurasidone (higher)": (169, -15.4, None, None, None),
+        "Placebo": (170, -10.7, None, None, None),
+    },
+    "26541814": {
+        "Cariprazine 0.75 mg/d": (140, None, None, None, None),
+        "Cariprazine 1.5 mg/d": (145, -4.0, -6.3, -1.6, None),
+        "Cariprazine 3.0 mg/d": (145, -2.5, -4.9, -0.1, None),
+        "Placebo (reference)": (141, 0.0, None, None, None),
+    },
+    "14628976": {
+        "Lamotrigine": (None, 200.0, None, None, None),
+        "Lithium": (None, 170.0, None, None, None),
+        "Placebo": (None, 93.0, None, None, None),
+    },
+    "22054050": {
+        "Quetiapine (continued)": (None, 0.29, 0.23, 0.38, None),
+        "Lithium (switched)": (None, 0.46, 0.36, 0.59, None),
+        "Placebo (reference)": (None, 1.0, None, None, None),
+    },
+    "16449478": {
+        "Olanzapine": (225, 174.0, None, None, 46.7),
+        "Placebo": (136, 22.0, None, None, 80.1),
+    },
+}
+
+
+class PhaseArm(Record):
+    label: Text
+    drug: Text
+    randomized: int | None = Field(default=None, gt=0)
+    value: float | None = None
+    ci_low: float | None = None
+    ci_high: float | None = None
+    secondary_pct: float | None = Field(default=None, ge=0, le=100)
 
 
 class Entry(Record):
@@ -32,6 +79,21 @@ class Entry(Record):
     drugs: list[Text] = Field(min_length=1)
     limitations: Text
     locator: Text
+    metric_type: MetricType | None = None
+    arms: list[PhaseArm] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def check_arms(self):
+        if self.phase == "mania":
+            return self
+        if self.metric_type is None or len(self.arms) < 2:
+            raise ValueError(f"Phase study {self.pmid} requires metric_type and at least two arms")
+        labels = {arm.label.casefold() for arm in self.arms}
+        if len(labels) != len(self.arms):
+            raise ValueError(f"Duplicate arm label in {self.pmid}")
+        if sum(arm.drug.casefold() == "placebo" for arm in self.arms) != 1:
+            raise ValueError(f"Phase study {self.pmid} requires exactly one placebo arm")
+        return self
 
 
 class Library(Record):
@@ -54,15 +116,27 @@ def phase_snapshot() -> tuple[str, Library]:
 
 
 def mania_entry(study: Study) -> Entry:
-    changes = [
-        f"{a.drug} {a.ymrs_change:+.1f}" if a.ymrs_change is not None else f"{a.drug} not reported"
-        for a in study.arms
-    ]
+    if any(a.ymrs_change is not None for a in study.arms):
+        values = [
+            f"{a.drug} {a.ymrs_change:+.1f}"
+            if a.ymrs_change is not None
+            else f"{a.drug} not reported"
+            for a in study.arms
+        ]
+        summary = "Mean change in YMRS points at day 21. " + ", ".join(values) + "."
+    else:
+        values = [
+            f"{a.drug} {a.response_pct:.1f}%"
+            if a.response_pct is not None
+            else f"{a.drug} not reported"
+            for a in study.arms
+        ]
+        summary = "Reported response at day 21. " + ", ".join(values) + "."
     return Entry(
         **study.model_dump(exclude={"day", "notes", "arms"}),
         phase="mania",
         duration=f"{study.day} days",
-        result="Mean change in YMRS points at day 21. " + ", ".join(changes) + ".",
+        result=summary,
         drugs=[a.drug for a in study.arms if a.drug.lower() != "placebo"],
         limitations=study.notes,
         locator="PubMed abstract · Methods and Results",
@@ -89,14 +163,33 @@ def verify(raw: bytes, data: Library) -> dict:
         ):
             raise ValueError(f"Review the correction for {pmid}")
 
+        # Independent arm-level reconciliation prevents plausible permutations.
+        expected = EXTRACTED_PHASES.get(pmid)
+        actual = {
+            arm.label: (arm.randomized, arm.value, arm.ci_low, arm.ci_high, arm.secondary_pct)
+            for arm in entry.arms
+        }
+        if expected != actual:
+            raise ValueError(f"Arm-specific abstract reconciliation failed for {pmid}")
+
         # Token presence is only a transcription check. The signed estimates,
         # population, outcome and arm mapping still need independent review.
         def tokens(text):
             text = re.sub(r"(?<=\d)[–-](?=\d)", " ", text.replace("−", "-"))
             return {float(x) for x in re.findall(r"-?(?:\d+\.\d+|\.\d+|\d+)", text)}
 
-        if not tokens(entry.result) or not tokens(entry.result) <= tokens(findings):
+        finding_tokens = tokens(findings)
+        if not tokens(entry.result) or not tokens(entry.result) <= finding_tokens:
             raise ValueError(f"Result number absent from abstract Results for {pmid}")
+        for arm in entry.arms:
+            if arm.drug.casefold() == "placebo" and entry.metric_type in (
+                "madrs_lsmd",
+                "hazard_ratio",
+            ):
+                continue
+            for num in (arm.value, arm.ci_low, arm.ci_high, arm.secondary_pct):
+                if num is not None and num not in finding_tokens:
+                    raise ValueError(f"Arm estimate {num} absent from abstract Results for {pmid}")
     return checks
 
 
