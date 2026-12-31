@@ -7,6 +7,8 @@
 
 # COMMAND ----------
 
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -23,5 +25,10 @@ if not root.is_relative_to("/Workspace") or ".." in root.parts:
 sys.path.insert(0, str(root / "src" / "neuropolar"))
 from lakehouse import build
 
-gold = build(spark, root / "data" / "curated" / "evidence.json", namespace=namespace)  # noqa: F821
+curated = root / "data" / "curated"
+source = curated / "evidence.json"
+lock = json.loads((curated / "source-lock.json").read_text())
+if hashlib.sha256(source.read_bytes()).hexdigest() != lock["curated_sha256"]:
+    raise ValueError("Curated evidence differs from the source lock")
+gold = build(spark, source, namespace=namespace)  # noqa: F821
 display(gold.orderBy("pmid", "drug"))  # noqa: F821

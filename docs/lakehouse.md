@@ -28,13 +28,14 @@ Use `--source PATH` to supply another document with the same contract and `--out
 
 The [notebook](../databricks/build_evidence.py) uses the workspace Spark session and Unity Catalog managed Delta tables. It requires a separate cloud run for verification. Leave the local Spark dependencies off the notebook environment as described in the [serverless environment guide](https://docs.databricks.com/aws/en/compute/serverless/dependencies). Use absolute workspace paths following the [serverless limitations](https://docs.databricks.com/aws/en/compute/serverless/limitations).
 
-1. In a private workspace folder, upload the notebook as Databricks source and the two input files as plain [workspace files](https://docs.databricks.com/aws/en/files/workspace-basics). Preserve this layout. Only these three files are required.
+1. In a private workspace folder, upload the notebook as Databricks source and the three input files as plain [workspace files](https://docs.databricks.com/aws/en/files/workspace-basics). Preserve this layout. Only these four files are required.
 
    ```text
    neuropolar/
    ├── databricks/build_evidence.py
    ├── src/neuropolar/lakehouse.py
-   └── data/curated/evidence.json
+   ├── data/curated/evidence.json
+   └── data/curated/source-lock.json
    ```
 
 2. Attach the notebook to serverless compute. Run the widget cell. Enter the workspace path ending in `/neuropolar` for `project_root`, for example `/Workspace/Users/<user>/neuropolar`.
