@@ -11,7 +11,7 @@ With the local stack running, visit [NeuroPolar](http://127.0.0.1:8000/) or [the
 | View | What to try |
 | --- | --- |
 | Trial explorer | Select quetiapine and switch from the reported response percentage to mean change in YMRS points. Open **Compare with placebo** and check which lithium values are missing. |
-| Evidence | Filter by Maintenance and search for lithium. Open a study to see the population, outcome, safety notes, limitations and citation. |
+| Evidence | Filter by Maintenance and search for lithium. Open a study to check the population, outcomes, safety notes and registration. Clear the filter and try NCT00868699. |
 | Mechanisms | Open lithium to compare enzyme research, cultured neurons and human trial evidence. Each section links to its source. |
 | Sources | Open either mania abstract or continue to the library for all six studies. |
 | Methods | Check time windows, endpoint definitions and what can be compared directly. |
@@ -30,8 +30,9 @@ This creates a local Python 3.12 environment, generates a random password in an 
 - `make stop` stops the services and preserves the database volume. Keep the original `.env` with that volume.
 - `make app` restarts or rebuilds an already populated stack. Use `make demo` after changing the evidence.
 - `make ingest` rechecks all six abstracts via PubMed. It stops on source drift and never rewrites curated values.
+- `make registry` runs `make ingest` and then checks all six PMIDs against ClinicalTrials.gov. See the [registration report and cache instructions](docs/science/registry.md).
 - `make screening` fetches metadata for the pinned article panel and prints a fresh experimental report. See [reproduction notes](docs/screening.md) before comparing results.
-- `make test` runs formatting, lint and Python checks. The Delta test uses local Spark. Three source regressions require the caches populated by `make ingest`.
+- `make test` runs formatting, lint and Python checks. The Delta test uses local Spark. Three source regressions require the caches populated by `make ingest`. A fourth requires `make registry`.
 - For UI tests, use Node.js 24 or later. Run `cd web && npm ci && npx playwright install chromium && npm test`. With Chrome installed on macOS, `PLAYWRIGHT_CHANNEL=chrome make ui-test` works from the root. These tests use HTTP fixtures.
 - Against a running stack, use `.venv/bin/python scripts/smoke.py` for API checks. Run `cd web && npm run test:live` to exercise the compiled application in desktop and mobile layouts. Set `PLAYWRIGHT_CHANNEL=chrome` to use installed Chrome. The tests read the local database through the API.
 - For interactive development, use `npm run dev` in `web` with the Docker API running on port 8000. The Docker image serves a compiled frontend, so restart with `make app` after modifying the UI.
@@ -44,6 +45,8 @@ The app preserves these gaps. It does not derive responder counts from rounded v
 
 **Evidence library.** The [additional studies](docs/science/phases.md) cover two separate questions. [Young](https://pubmed.ncbi.nlm.nih.gov/20122369/) and [Loebel](https://pubmed.ncbi.nlm.nih.gov/24170180/) report changes in depression scores at different weeks. [Calabrese](https://pubmed.ncbi.nlm.nih.gov/14628976/) measured time to additional treatment. [Weisler](https://pubmed.ncbi.nlm.nih.gov/22054050/) measured time to a mood event. These endpoints stay separate. The [safety notes](docs/science/safety.md) document a discrepancy in the published safety totals for Trial 144.
 
+**Trial registration.** The [identifier and gap report](docs/science/registry.md) documents three direct matches, one indirect association and two unresolved publications. Registry enrollment, published randomization and outcome analysis counts remain separate. All efficacy calculations in the trial explorer continue to use the two mania abstracts.
+
 ## How the pieces fit
 
 ```text
@@ -51,6 +54,7 @@ Two acute mania records → manual extraction + version checks
   → PySpark / Delta Lake → bronze snapshot → silver arms → gold contrasts
   → independent Python reconciliation → PostgreSQL → FastAPI → React
 Four additional records → separate source checks → six-study library → local search
+PubMed accessions + ClinicalTrials.gov references → local registry snapshot → Evidence
 Separate PubMed title panel → TF-IDF + logistic regression → screening report → Lab
 ```
 
@@ -58,8 +62,9 @@ Separate PubMed title panel → TF-IDF + logistic regression → screening repor
 
 The [additional phase records](data/curated/phases.json) have a [separate source lock](data/curated/phases-lock.json). The [phase checker](src/neuropolar/phases.py) checks identifiers, linked notices and the presence of extracted numbers in the abstract. It cannot detect every misattribution of a number to a study arm. The lakehouse counts displayed in Lab cover only the two mania trials.
 
+- `GET /api/registry` returns separate [publication links and trial records](data/curated/registry.json). This endpoint and NCT lookup verify the snapshot locally. A registry failure leaves article keyword search and mania statistics available.
 - `GET /api/statistics` computes [descriptive comparisons](reports/contrasts.json) against each trial's own placebo. Each displayed estimate is checked against the trial arms.
-- `POST /api/search` accepts a JSON body such as `{"phase":"maintenance","query":"lithium"}`. Omit both fields to browse all six records. The [local search](src/neuropolar/search.py) accepts exact PMID and DOI lookups, author surnames, keywords and selected Portuguese aliases. All significant terms must occur in the same record. TF-IDF orders matching publications within each displayed phase. A match cannot establish a treatment effect. Do not enter personal details.
+- `POST /api/search` accepts a JSON body such as `{"phase":"maintenance","query":"lithium"}`. Omit both fields to browse all six records. The [local search](src/neuropolar/search.py) accepts exact PMID, NCT and DOI lookups, author surnames, keywords and selected Portuguese aliases. All significant terms must occur in the same record. TF-IDF orders matching publications within each displayed phase. A match cannot establish a treatment effect. Do not enter personal details.
 
 Use the [lakehouse runbook](docs/lakehouse.md) for local and optional Databricks serverless execution. The local deployment reads verified PostgreSQL revisions. No cloud job runs on startup. The pgvector extension is available for future work. There is no active embedding service or generative clinical assistant.
 
@@ -69,4 +74,4 @@ The [screening experiment](docs/screening.md) uses a [pinned set of 1,192 public
 
 ## Next research decisions
 
-Reconcile registrations with full reports, specify eligibility and outcomes for each phase, and seek independent clinical and statistical review before synthesis. Review adverse-event denominators, exposure time and risk of bias. The [verification log](reports/verification.md) records what has been tested locally and what remains open.
+Resolve the remaining registry discrepancies against protocols and full reports, specify eligibility and outcomes for each phase, and seek independent clinical and statistical review before synthesis. Review adverse-event denominators, exposure time and risk of bias. The [verification log](reports/verification.md) records what has been tested locally and what remains open.

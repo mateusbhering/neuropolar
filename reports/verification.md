@@ -32,3 +32,10 @@ The checks ran locally. The manual GitHub workflow has not run. No push or publi
 - Passed Ruff lint and formatting, 106 Python tests with populated caches, the TypeScript build and 18 fixture-based Playwright tests. Three Python source tests need the caches from `make ingest`.
 - Rebuilt the local dashboard and checked the running API with [the smoke script](../scripts/smoke.py). Passed both [live Playwright tests](../web/live/preview.spec.ts) using Chrome at 1366 and 375 pixels. These covered all six views, the maintenance filter, the Portuguese lithium alias, PubMed links, the correction link, placebo comparisons and the new mechanism profiles. No page overflow, browser exceptions or HTTP errors were detected in these flows.
 - PostgreSQL and the dashboard remained bound to loopback. This round used local compute. The cloud notebook and the GitHub workflow were not run.
+
+## 31 December 2026 · Trial registration review
+
+- Ran `make registry` against PubMed and ClinicalTrials.gov, then reproduced the [normalized snapshot](../data/curated/registry.json) offline. The [gap report](../docs/science/registry.md) distinguishes direct identifiers, an indirect association and unresolved records. The separate day-21 [statistics report](contrasts.json) reproduced byte for byte.
+- Passed lint, formatting, 124 Python tests with all caches populated, the TypeScript build and 22 Playwright tests with fixtures. These include ambiguous identifiers, incomplete results, reordered outcome groups, a missing registry lock and an intentionally incorrect article link.
+- Ran the smoke script and both live browser tests against a temporary local container on port 18019 after it finished starting. Stopped that container, replaced only the dashboard on port 8000 and repeated all three checks there. The database remained available. These tests included exact NCT lookup and the separate randomized and primary analysis totals.
+- No data were sent to a remote compute service. The network checks used public publication and trial identifiers. Clinical and statistical review by humans remains pending.
