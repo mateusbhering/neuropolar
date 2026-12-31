@@ -11,6 +11,7 @@ db: setup
 ingest: setup
 	$(PY) -m neuropolar.pubmed
 	$(PY) -m neuropolar.phases
+	$(PY) -m neuropolar.passages
 
 registry: ingest
 	$(PY) -m neuropolar.registry

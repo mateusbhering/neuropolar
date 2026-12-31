@@ -1,0 +1,64 @@
+{
+  "14628976": {
+    "excerpts": {
+      "intervention": {
+        "start": 84,
+        "text": "both lamotrigine and lithium compared with placebo-median survival times were 200, 170, and 93 days, respectively."
+      }
+    },
+    "results_sha256": "86fd9ab68505ad94c4ba11ba4fa60efdc70b2aba7e9cad4beba25467af547084"
+  },
+  "15669897": {
+    "excerpts": {
+      "response": {
+        "start": 485,
+        "text": "fulfilled YMRS response criteria at day 21 (53.3% vs. 27.4%; p < .001)"
+      },
+      "ymrs": {
+        "start": 327,
+        "text": "day 21 (-14.6 vs. -6.7; p < .001)"
+      }
+    },
+    "results_sha256": "56743317bf6f95387c17bb244ec355f34ad1a6213baa6149385b0f12f68f5a68"
+  },
+  "18835043": {
+    "excerpts": {
+      "response": {
+        "start": 449,
+        "text": "significantly higher with aripiprazole (46.8%) and lithium (45.8%) than placebo (34.4%; both p<0.05, LOCF)"
+      },
+      "ymrs": {
+        "start": 156,
+        "text": "Week 3 (-12.6 vs. -9.0; p<0.001)"
+      }
+    },
+    "results_sha256": "d1188e2c670701cbbf8c0f10e3b7c763c832a04b09e6c1937316c7d94f32cc51"
+  },
+  "20122369": {
+    "excerpts": {
+      "madrs": {
+        "start": 120,
+        "text": "-13.6 for lithium, and -11.8 for placebo"
+      }
+    },
+    "results_sha256": "9ccf454b7b64418ae22f987acc6c69a647d19b32fe83bab4810a64deaba40ba1"
+  },
+  "22054050": {
+    "excerpts": {
+      "recurrence": {
+        "start": 174,
+        "text": "recurrence of any mood event was significantly longer for quetiapine versus placebo (hazard ratio [HR] = 0.29; 95% CI, 0.23-0.38; P < .0001)"
+      }
+    },
+    "results_sha256": "01b02d3c7054f0010d277822ac7b06954ab97fcca4552bb6bf9c57bff3671c89"
+  },
+  "24170180": {
+    "excerpts": {
+      "madrs": {
+        "start": 0,
+        "text": "Lurasidone treatment significantly reduced mean MADRS total scores at week 6"
+      }
+    },
+    "results_sha256": "911fccc41b8c8c214472f7dc09d3b99de6be993076b4b92706b080d67cb89180"
+  }
+}
