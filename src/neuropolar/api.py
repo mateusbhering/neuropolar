@@ -9,6 +9,9 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
 from .evidence import Evidence
+from .phases import library
+from .search import Results, Search, search
+from .statistics import describe
 from .store import read_snapshot
 
 app = FastAPI(
@@ -53,6 +56,20 @@ def contrasts(data: Snapshot):
         "limitations": "Rounded percentages, unknown analyzed denominators. No pooling or confidence intervals.",
         "contrasts": data[2],
     }
+
+
+@app.get("/api/statistics")
+def statistics(data: Snapshot):
+    return describe(data[0], data[1])
+
+
+@app.post("/api/search")
+def lookup(request: Search, data: Snapshot) -> Results:
+    try:
+        records = library(data[1])
+    except (ValueError, OSError) as exc:
+        raise HTTPException(503, "Library verification failed. Check the source files.") from exc
+    return search(request, records)
 
 
 @app.get("/api/lab")
