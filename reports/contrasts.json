@@ -1,0 +1,71 @@
+{
+  "revision": "e09e33f4b6e2f548ec92a1c4cb5c7023abdbdc8d7de53118321e27826ad03642",
+  "method": "Active arm minus its own placebo in percentage points or YMRS points. Response ratio divides the two reported percentages. Lower YMRS change means a larger score reduction.",
+  "limitations": "Rounded abstract values only. Exact response counts, thresholds and uncertainty estimates are unavailable here. No pooling or ranking. Clinical and statistical review pending.",
+  "contrasts": [
+    {
+      "pmid": "15669897",
+      "doi": "10.4088/jcp.v66n0116",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/15669897/",
+      "day": 21,
+      "drug": "Lithium",
+      "response_pct": null,
+      "placebo_response_pct": 27.4,
+      "response_difference_pp": null,
+      "response_ratio": null,
+      "response_direction": null,
+      "ymrs_change": null,
+      "placebo_ymrs_change": -6.7,
+      "ymrs_difference_points": null,
+      "ymrs_direction": null
+    },
+    {
+      "pmid": "15669897",
+      "doi": "10.4088/jcp.v66n0116",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/15669897/",
+      "day": 21,
+      "drug": "Quetiapine",
+      "response_pct": 53.3,
+      "placebo_response_pct": 27.4,
+      "response_difference_pp": 25.9,
+      "response_ratio": 1.945,
+      "response_direction": "higher",
+      "ymrs_change": -14.6,
+      "placebo_ymrs_change": -6.7,
+      "ymrs_difference_points": -7.9,
+      "ymrs_direction": "lower"
+    },
+    {
+      "pmid": "18835043",
+      "doi": "10.1016/j.jad.2008.05.014",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/18835043/",
+      "day": 21,
+      "drug": "Aripiprazole",
+      "response_pct": 46.8,
+      "placebo_response_pct": 34.4,
+      "response_difference_pp": 12.4,
+      "response_ratio": 1.36,
+      "response_direction": "higher",
+      "ymrs_change": -12.6,
+      "placebo_ymrs_change": -9.0,
+      "ymrs_difference_points": -3.6,
+      "ymrs_direction": "lower"
+    },
+    {
+      "pmid": "18835043",
+      "doi": "10.1016/j.jad.2008.05.014",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/18835043/",
+      "day": 21,
+      "drug": "Lithium",
+      "response_pct": 45.8,
+      "placebo_response_pct": 34.4,
+      "response_difference_pp": 11.4,
+      "response_ratio": 1.331,
+      "response_direction": "higher",
+      "ymrs_change": -12.0,
+      "placebo_ymrs_change": -9.0,
+      "ymrs_difference_points": -3.0,
+      "ymrs_direction": "lower"
+    }
+  ]
+}
