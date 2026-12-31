@@ -181,3 +181,71 @@ async def test_lab_uses_separate_corpora(monkeypatch, client):
         == r["train"]["n"] + r["test"]["n"] + r["duplicate_reports_removed"] + r["omitted"]
     )
     assert r["model_top_fifth"]["hits"] + r["model_top_fifth"]["missed"] == r["test"]["tagged"]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "case",
+    [
+        "null-root",
+        "list-root",
+        "missing-sources",
+        "null-sources",
+        "pmid-list",
+        "missing-pmid",
+        "extra-pmid",
+        "empty-entry",
+        "null-entry",
+        "wrong-url",
+        "missing-methods",
+        "short-results",
+        "nonhex-methods",
+        "numeric-results",
+    ],
+)
+async def test_invalid_lock_blocks_loading_and_api(case, tmp_path, monkeypatch, client):
+    lock = json.loads(pubmed.LOCK.read_text())
+    sources = lock["sources"]
+    entry = sources["18835043"]
+    match case:
+        case "null-root":
+            lock = None
+        case "list-root":
+            lock = []
+        case "missing-sources":
+            del lock["sources"]
+        case "null-sources":
+            lock["sources"] = None
+        case "pmid-list":
+            lock["sources"] = list(sources)
+        case "missing-pmid":
+            del sources["18835043"]
+        case "extra-pmid":
+            sources["999"] = entry
+        case "empty-entry":
+            sources["18835043"] = {}
+        case "null-entry":
+            sources["18835043"] = None
+        case "wrong-url":
+            entry["url"] = sources["15669897"]["url"]
+        case "missing-methods":
+            del entry["abstract_methods_sha256"]
+        case "short-results":
+            entry["abstract_results_sha256"] = "a" * 63
+        case "nonhex-methods":
+            entry["abstract_methods_sha256"] = "z" * 64
+        case "numeric-results":
+            entry["abstract_results_sha256"] = 123
+
+    path = tmp_path / "source-lock.json"
+    path.write_text(json.dumps(lock))
+    monkeypatch.setattr(pubmed, "LOCK", path)
+    monkeypatch.setattr(store, "connect", lambda: pytest.fail("Invalid sources reached PostgreSQL"))
+    with pytest.raises(ValueError):
+        pubmed.check_lock()
+    for route in ("health", "evidence", "contrasts", "lab"):
+        response = await client.get(f"/api/{route}")
+        assert response.status_code == 503
+        assert response.json() == {
+            "detail": "Evidence unavailable. Check the local database and snapshot."
+        }

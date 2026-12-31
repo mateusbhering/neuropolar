@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
@@ -96,14 +97,29 @@ def verify(raw: bytes, evidence: Evidence) -> dict:
     return results
 
 
-def check_lock():
-    hash_, evidence = snapshot()
-    lock = json.loads(LOCK.read_text())
-    if hash_ != lock["curated_sha256"] or set(lock["sources"]) != {
-        s.pmid for s in evidence.studies
-    }:
-        raise ValueError("Snapshot changed. Reconcile against the sources before loading.")
-    return hash_, evidence
+def checked_sources(digest: str, evidence: Evidence) -> dict:
+    """Validate the lock structure offline. Only ingestion compares abstract contents."""
+    match json.loads(LOCK.read_text()):
+        case {"curated_sha256": str(revision), "sources": dict() as sources}:
+            if revision != digest or set(sources) != {s.pmid for s in evidence.studies}:
+                raise ValueError("Snapshot changed. Reconcile against the sources before loading.")
+        case _:
+            raise ValueError("Expected a source lock with a digest and a PMID mapping")
+    for pmid, entry in sources.items():
+        url = f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
+        if not isinstance(entry, dict) or entry.get("url") != url:
+            raise ValueError(f"Invalid PubMed source for {pmid}")
+        for field in ("abstract_methods_sha256", "abstract_results_sha256"):
+            value = entry.get(field)
+            if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+                raise ValueError(f"Invalid {field} for {pmid}")
+    return sources
+
+
+def check_lock() -> tuple[str, Evidence]:
+    digest, evidence = snapshot()
+    checked_sources(digest, evidence)
+    return digest, evidence
 
 
 def main():
@@ -126,8 +142,7 @@ def main():
         }
         with LOCK.open("x") as f:
             f.write(json.dumps(lock, indent=2) + "\n")
-    check_lock()
-    if checks != json.loads(LOCK.read_text())["sources"]:
+    if checks != checked_sources(hash_, evidence):
         raise ValueError("Source sections changed. Reconcile before use.")
     if not args.cached:
         CACHE.parent.mkdir(exist_ok=True, parents=True)
