@@ -1,0 +1,26 @@
+{
+  "panel": 1192,
+  "omitted": 26,
+  "metadata_sha256": "bb9613da1c10d5c4296b781a4c663e8a3f921ad7d316530d703732d9c7f86e29",
+  "duplicate_reports_removed": 65,
+  "train": {
+    "n": 721,
+    "tagged": 80
+  },
+  "test": {
+    "n": 380,
+    "tagged": 28
+  },
+  "average_precision": {
+    "constant": 0.07368421052631578,
+    "keyword": 0.22105263157894736,
+    "tfidf_logistic": 0.5970659675931139
+  },
+  "model_top_fifth": {
+    "reviewed": 76,
+    "hits": 24,
+    "missed": 4,
+    "precision": 0.3157894736842105,
+    "recall": 0.8571428571428571
+  }
+}
