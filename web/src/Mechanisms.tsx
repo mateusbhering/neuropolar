@@ -3,6 +3,10 @@ import { ArrowUpRight, FlaskConical, Microscope, UsersRound } from 'lucide-react
 
 // Keep the labels and study identifiers aligned with docs/science/references.md.
 const sources = {
+  calabrese: ['Calabrese et al. (2003)', 'https://pubmed.ncbi.nlm.nih.gov/14628976/'],
+  loebel: ['Loebel et al. (2014)', 'https://pubmed.ncbi.nlm.nih.gov/24170180/'],
+  lamotrigine: ['DailyMed §§12.1, 12.3', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d7e3572d-56fe-4727-2bb4-013ccca22678'],
+  lurasidone: ['DailyMed §§12.1, 12.3', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=afad3051-9df2-4c54-9684-e8262a133af8'],
   bowden: ['Bowden et al. (2005)', 'https://pubmed.ncbi.nlm.nih.gov/15669897/'],
   keck: ['Keck et al. (2009)', 'https://pubmed.ncbi.nlm.nih.gov/18835043/'],
   lithium: ['DailyMed §§8.6, 12.1–12.3', 'https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=266b92c5-867a-d024-e063-6394a90a3875&type=display'],
@@ -21,7 +25,7 @@ function Cite({ source }: {source: Citation}) {
   </a>
 }
 
-const drugs = ['Lithium', 'Aripiprazole', 'Quetiapine'] as const
+const drugs = ['Lithium', 'Aripiprazole', 'Quetiapine', 'Lamotrigine', 'Lurasidone'] as const
 
 type Profile = {
   question: string
@@ -48,6 +52,22 @@ const profiles: Record<typeof drugs[number], Profile> = {
     action: 'The therapeutic mechanism remains uncertain. The US label proposes partial agonism at dopamine D₂ and serotonin 5-HT₁A receptors alongside antagonism at serotonin 5-HT₂A receptors.',
     disposition: 'The liver enzymes CYP2D6 and CYP3A4 participate in aripiprazole metabolism.',
     interpretation: 'Keck and colleagues measured changes in manic symptoms at week 3. Their abstract reports no test of whether receptor activity mediated those changes.',
+  },
+  Lamotrigine: {
+    question: 'What do laboratory studies suggest about lamotrigine?',
+    label: 'lamotrigine',
+    trial: 'calabrese',
+    action: 'The therapeutic mechanism remains uncertain. In laboratory experiments, inhibition of voltage-sensitive sodium channels may affect glutamate release. The role of this effect in bipolar maintenance treatment is unresolved.',
+    disposition: 'Glucuronidation is the main route by which the body metabolizes lamotrigine.',
+    interpretation: 'Calabrese and colleagues measured the time until additional drug treatment for a mood episode. Participants had already stabilized during an open-label lamotrigine phase.',
+  },
+  Lurasidone: {
+    question: 'What might contribute to lurasidone’s effects?',
+    label: 'lurasidone',
+    trial: 'loebel',
+    action: 'The therapeutic mechanism remains uncertain. The US label proposes that antagonism at dopamine D₂ and serotonin 5-HT₂A receptors may contribute to effects in bipolar depression.',
+    disposition: 'CYP3A4 is the main enzyme involved in lurasidone metabolism.',
+    interpretation: 'Loebel and colleagues measured the change in depression scores after six weeks in bipolar I disorder. That endpoint does not establish long-term prevention of mood episodes.',
   },
   Quetiapine: {
     question: 'Which receptors might contribute to quetiapine’s effects?',

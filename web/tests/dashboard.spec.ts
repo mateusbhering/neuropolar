@@ -43,7 +43,7 @@ test('reject malformed data and allow retry after network errors and empty resul
 })
 
 test('mechanism claims cite the bibliography and distinguish lab results from clinical evidence', async ({page}, info) => {
-  const references = readFileSync('../docs/science/references.md', 'utf8')
+  const references = readFileSync('../docs/science/references.md', 'utf8') + readFileSync('../docs/science/phases.md', 'utf8')
   await page.route('**/api/evidence', route => route.fulfill({json: data}))
   await page.goto('/')
   await page.getByRole('button', {name:'Mechanisms'}).click()
@@ -52,7 +52,7 @@ test('mechanism claims cite the bibliography and distinguish lab results from cl
   await expect(page.getByText(/cannot by itself predict/)).toBeVisible()
   await page.screenshot({path: info.outputPath('mechanisms.png'), fullPage:true})
   const urls = new Set<string>()
-  for (const name of ['Lithium', 'Aripiprazole', 'Quetiapine']) {
+  for (const name of ['Lithium', 'Aripiprazole', 'Quetiapine', 'Lamotrigine', 'Lurasidone']) {
     await page.getByRole('button', {name, exact:true}).click()
     await expect(page.getByRole('heading', {name:'Human trial'})).toBeVisible()
     if (name !== 'Lithium') {
@@ -67,7 +67,7 @@ test('mechanism claims cite the bibliography and distinguish lab results from cl
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
-  expect(urls.size).toBe(7)
+  expect(urls.size).toBe(11)
   await page.getByRole('button', {name:'Trial explorer'}).click()
   await expect(page.getByRole('table')).toBeVisible()
 })
