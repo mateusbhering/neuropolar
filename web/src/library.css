@@ -1,0 +1,98 @@
+.library { overflow-wrap: anywhere }
+.library .lab-title { margin-bottom: 8px }
+.library p { color: var(--subtle) }
+.library form { display: flex; gap: 10px; margin: 22px 0 10px }
+.library form button { background: var(--blue); color: var(--base); padding: 0 25px; border-radius: 8px }
+.library form button:hover { background: var(--teal) }
+.library select { height: 100% }
+.library-keywords {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--subtle);
+  background: var(--paper);
+  padding: 0 16px;
+}
+.library-keywords svg { flex-shrink: 0 }
+.library-keywords input {
+  outline: none;
+  font: inherit;
+  font-size: 16px;
+  padding: 12px 0;
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  color: var(--ink);
+  border: none;
+}
+.library-keywords input::placeholder { color: var(--subtle); opacity: 1 }
+.library-keywords:focus-within, .publication summary:focus-visible,
+.study-reading textarea:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px }
+.library-help { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; margin-bottom: 30px; font-size: 13px }
+.library-help button { white-space: nowrap; color: var(--blue) }
+.library-help button:hover { color: var(--teal) }
+.library .empty p { margin-top: 10px }
+.result-count { font-size: 14px; margin-bottom: 12px }
+.library-group {
+  display: grid;
+  grid-template-columns: clamp(180px,20%,232px) minmax(0,1fr);
+  gap: 22px;
+  border-top: 1px solid var(--line);
+}
+.library-group h2 { color: var(--teal); padding-top: 21px; font-size: 19px }
+.library-group[data-phase="depression"] h2 { color: var(--blue) }
+.library-group[data-phase="maintenance"] h2 { color: var(--violet) }
+.publication + .publication { border-top: 1px solid var(--line) }
+.publication summary {
+  display: grid;
+  grid-template-columns: minmax(120px,19%) minmax(0,1fr) auto;
+  gap: 16px;
+  cursor: pointer;
+  padding: 20px 16px;
+  list-style: none;
+}
+.publication summary::-webkit-details-marker { display: none }
+.publication summary:hover, .publication[open] { background: var(--paper) }
+.publication[open] summary svg { transform: rotate(180deg) }
+.publication summary svg { color: var(--blue); margin-top: 4px }
+.study-meta { font-size: 14px; margin-top: 1px; font-weight: 660 }
+.study-description strong { font-weight: 680; display: block; margin-bottom: 4px; color: var(--blue) }
+.study-description span { color: var(--subtle); font-size: 14px; display: block; max-width: 75ch }
+.study-reading { padding: 0 16px 18px }
+.study-reading dl { display: grid; grid-template-columns: minmax(120px,19%) minmax(0,1fr); gap: 12px 16px; padding-block: 16px }
+.study-reading dt { margin: 0 }
+.study-reading dd { max-width: 75ch }
+.study-reading [role=status] { font-size: 14px; color: var(--teal) }
+.study-reading textarea { display: block; font: inherit; width: 100%; background: var(--base); color: var(--ink); border: 1px solid var(--line); margin-top: 8px; padding: 8px; border-radius: 4px }
+.study-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 24px; border-top: 1px solid var(--line); padding-top: 10px }
+.study-actions button { display: flex; gap: 7px; font-size: 13px; align-items: center; min-height: 40px }
+@media (max-width: 900px) {
+  .library-group { display: block }
+  .library-group h2 { padding: 16px 0 4px }
+  .publication summary { padding: 16px 0 }
+  .publication[open] summary { padding-inline: 16px }
+}
+@media (max-width: 700px) {
+  .library form { flex-wrap: wrap }
+  .library-keywords { flex: 1 0 100% }
+  .library .select { flex: 1 }
+  .library select { width: 100% }
+  .library form button { padding-inline: 18px }
+  .library-help { flex-wrap: wrap; gap: 4px; margin-bottom: 20px }
+  .library-help button { min-height: 36px }
+  .publication summary { grid-template-columns: 1fr auto; gap: 4px 10px }
+  .publication summary svg { grid-column: 2; grid-row: 1 }
+  .study-description { grid-column: 1 / -1 }
+  .study-reading dl { display: block; padding-top: 0 }
+  .study-reading dt { margin: 13px 0 3px }
+  .study-actions { gap: 0 14px }
+}
+@media (max-width: 370px) {
+  .library form button { font-size: 14px; padding-inline: 11px }
+  .library select { font-size: 13px; padding-left: 9px }
+  .library-keywords { padding-inline: 8px; gap: 6px }
+}

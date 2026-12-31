@@ -1,0 +1,192 @@
+import { useEffect, useState } from 'react'
+import { ArrowUpRight, ChevronDown, Copy, RotateCw, Search } from 'lucide-react'
+import './library.css'
+
+const phases = { mania: 'Acute mania', depression: 'Bipolar depression', maintenance: 'Maintenance' }
+type Phase = keyof typeof phases
+type Filters = { query: string, phase: 'all' | Phase }
+type Publication = {
+  pmid: string
+  doi: string
+  title: string
+  label: string
+  year: number
+  phase: Phase
+  population: string
+  duration: string
+  outcome: string
+  result: string
+  drugs: string[]
+  limitations: string
+  locator: string
+}
+type Results = {
+  items: Publication[]
+  total: number
+  status: 'browse' | 'matched' | 'no_match' | 'out_of_scope'
+}
+
+function validResults(data: Results, phase: Filters['phase']) {
+  if (!Array.isArray(data?.items) || data.items.length !== data.total
+    || !['browse', 'matched', 'no_match', 'out_of_scope'].includes(data.status)) return false
+  if (['no_match', 'out_of_scope'].includes(data.status)) return data.total === 0
+  return data.items.every(row => {
+    if (!row || !Object.hasOwn(phases, row.phase) || (phase !== 'all' && row.phase !== phase)) return false
+    const fields = [row.pmid, row.doi, row.label, row.title, row.population, row.duration,
+      row.outcome, row.result, row.limitations, row.locator]
+    return fields.every(field => typeof field === 'string' && field.trim())
+      && /^[1-9]\d*$/.test(row.pmid) && /^10\.\d{4,9}\/\S+$/.test(row.doi)
+      && Number.isInteger(row.year) && Array.isArray(row.drugs) && row.drugs.length > 0
+      && row.drugs.every(drug => typeof drug === 'string' && drug.trim())
+  }) && new Set(data.items.map(row => row.pmid)).size === data.total
+}
+
+function RecordDetails({ row }: { row: Publication }) {
+  const [copy, setCopy] = useState<'ready' | 'done' | 'manual'>('ready')
+  const citation = row.label + ' (' + row.year + '). ' + row.title +
+    (/[.?!]$/.test(row.title) ? ' ' : '. ') + 'https://doi.org/' + row.doi + ' (PMID ' + row.pmid + ')'
+
+  async function copyCitation() {
+    try {
+      await navigator.clipboard.writeText(citation)
+      setCopy('done')
+    } catch {
+      setCopy('manual')
+    }
+  }
+
+  return <details className="publication" onToggle={event => {
+    if (!event.currentTarget.open) setCopy('ready')
+  }}>
+    <summary>
+      <span className="study-meta">{row.label} ({row.year})</span>
+      <span className="study-description">
+        <strong>{row.drugs.join(' · ')}</strong>
+        <span>{row.title}</span>
+      </span>
+      <ChevronDown aria-hidden size={18}/>
+    </summary>
+    <div className="study-reading">
+      <dl>
+        <dt>Population</dt><dd>{row.population}</dd>
+        <dt>Duration</dt><dd>{row.duration}</dd>
+        <dt>Outcome</dt><dd>{row.outcome}</dd>
+        <dt>Reported result</dt><dd>{row.result}</dd>
+        <dt>Limitations</dt><dd>{row.limitations}</dd>
+        <dt>Source location</dt><dd>{row.locator}</dd>
+      </dl>
+      <div className="study-actions">
+        <a className="source-link" href={'https://pubmed.ncbi.nlm.nih.gov/' + row.pmid + '/'}
+          target="_blank" rel="noopener noreferrer">PubMed · {row.pmid}<ArrowUpRight size={15} aria-hidden/></a>
+        <a className="source-link" href={'https://doi.org/' + row.doi}
+          target="_blank" rel="noopener noreferrer">Article via DOI<ArrowUpRight size={15} aria-hidden/></a>
+        <button onClick={copyCitation}><Copy aria-hidden size={15}/>Copy citation</button>
+      </div>
+      <div role="status">
+        {copy === 'done' && 'Citation copied.'}
+        {copy === 'manual' && <label>Clipboard unavailable. Select the citation to copy manually.
+          <textarea readOnly value={citation} onFocus={e => e.target.select()} rows={4}/>
+        </label>}
+      </div>
+    </div>
+  </details>
+}
+
+function PublicationList({ results, reset }: {
+  results: Results, reset: () => void
+}) {
+  if (!results.total) {
+    const restricted = results.status === 'out_of_scope'
+    return <div className="empty" role="status">
+      <h2>{restricted ? 'Outside the scope of this library' : 'No matching studies'}</h2>
+      <p>{restricted
+        ? 'Search for a drug or outcome to explore published research. This tool cannot advise on personal treatment.'
+        : 'Try another keyword or phase. A missing result here does not rule out other published evidence.'}</p>
+      <button onClick={reset}>Browse all studies</button>
+    </div>
+  }
+
+  return <>
+    <p role="status" className="result-count">
+      {results.total} {results.total === 1 ? 'study' : 'studies'}{results.status === 'matched' && ' found'}. Select a title for results, limitations and citation.
+    </p>
+    {Object.entries(phases).map(([phase, label]) => {
+      const papers = results.items.filter(row => row.phase === phase)
+      return papers.length > 0 && <section className="library-group" data-phase={phase} key={phase} aria-label={label}>
+        <h2>{label}</h2>
+        <div>{papers.map(row => <RecordDetails key={row.pmid} row={row}/>)}</div>
+      </section>
+    })}
+  </>
+}
+
+const defaults: Filters = { query: '', phase: 'all' }
+export function Library() {
+  const [input, setInput] = useState('')
+  const [filters, setFilters] = useState(defaults)
+  const [results, setResults] = useState<Results>()
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    async function search() {
+      const response = await fetch('/api/search', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(filters), signal: controller.signal,
+      })
+      if (!response.ok) throw new Error()
+      const data: Results = await response.json()
+      if (!validResults(data, filters.phase)) throw new Error()
+      if (!controller.signal.aborted) setResults(data)
+    }
+    search().catch(() => {
+      if (!controller.signal.aborted) setError(true)
+    })
+    return () => controller.abort()
+  }, [filters])
+
+  function submit(next: Filters) {
+    setError(false)
+    setResults(undefined)
+    setFilters({ ...next })
+  }
+
+  function reset() {
+    setInput('')
+    submit(defaults)
+  }
+
+  return <section className="library">
+    <h1 className="lab-title">Evidence library</h1>
+    <p>Browse selected studies by phase. Independent clinical review is pending.</p>
+    <form role="search" aria-label="Evidence library" onSubmit={event => {
+      event.preventDefault()
+      submit({ ...filters, query: input.trim() })
+    }}>
+      <label className="library-keywords">
+        <Search size={20} aria-hidden/>
+        <input type="search" aria-label="Keywords" placeholder="Drug, outcome, author, DOI or PMID"
+          value={input} maxLength={250} autoComplete="off" onChange={event => setInput(event.target.value)}/>
+      </label>
+      <label className="select">
+        <select aria-label="Treatment phase" value={filters.phase} onChange={event =>
+          submit({ query: input.trim(), phase: event.target.value as Filters['phase'] })}>
+          <option value="all">All phases</option>
+          {Object.entries(phases).map(([phase, name]) => <option key={phase} value={phase}>{name}</option>)}
+        </select>
+        <ChevronDown size={16} aria-hidden/>
+      </label>
+      <button type="submit">Search</button>
+    </form>
+    <div className="library-help">
+      <p>Local search matches all keywords and ranks results within each phase using TF-IDF. Omit personal details.</p>
+      {(filters.phase !== 'all' || filters.query || input) && <button onClick={reset}>Clear filters</button>}
+    </div>
+    {error ? <div className="empty" role="alert">
+      <p>Unable to verify the library results. Check the local service and retry.</p>
+      <button onClick={() => submit(filters)}><RotateCw size={16} aria-hidden/>Retry</button>
+    </div> : results
+      ? <PublicationList results={results} reset={reset}/>
+      : <p role="status">Searching the library…</p>}
+  </section>
+}

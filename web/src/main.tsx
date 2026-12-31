@@ -4,6 +4,7 @@ import { ArrowUpRight, ChevronDown, CircleAlert, Moon, RotateCw, Sun } from 'luc
 import '@fontsource-variable/manrope/index.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import './styles.css'
+import { Library } from './Library'
 import { Lab } from './Lab'
 import { Mechanisms } from './Mechanisms'
 import { Fibers } from './Fibers'
@@ -103,9 +104,10 @@ function Explorer({ studies }: { studies: Study[] }) {
   </>
 }
 
-function Sources({ studies }: {studies: Study[]}) {
+function Sources({ studies, browse }: {studies: Study[], browse: () => void}) {
   return <section className="sources">
     <h2>Source abstracts</h2>
+    <p className="other-phases">These records supply the acute mania charts. <button onClick={browse}>Browse sources for all phases</button></p>
     {studies.map(study => <article key={study.pmid}>
       <div><span>{study.label} ({study.year})</span><h3>{study.title}</h3></div>
       <SourceLink study={study} />
@@ -117,7 +119,7 @@ function Methods() {
   return <section className="methods">
     <h2>Reading the evidence</h2>
     <h3>Scope and selection</h3>
-    <p>This pilot displays selected abstracts. It is not a systematic review. Choose a drug to find trials that include it. The chart retains every arm of the selected trial to preserve its context.</p>
+    <p>The trial explorer covers selected acute mania trials. The evidence library also covers bipolar depression and maintenance. Neither view is a systematic review. In the explorer, choose a drug to find trials that include it. The chart retains every arm of the selected trial to preserve its context.</p>
     <h3>Distinct outcomes</h3>
     <p>Response is a percentage based on the trial’s criterion. The mean change in Young Mania Rating Scale (YMRS) score uses points. A negative change means the reported score fell from baseline.</p>
     <h3>Limits on interpretation</h3>
@@ -126,7 +128,14 @@ function Methods() {
   </section>
 }
 
-const sections = ['Trial explorer', 'Mechanisms', 'Sources', 'Methods', 'Lab'] as const
+const sections = ['Trial explorer', 'Evidence', 'Mechanisms', 'Sources', 'Methods', 'Lab'] as const
+
+const covers = {
+  'Trial explorer': ['Acute mania', 'Explore treatment outcomes in acute mania trials.'],
+  Mechanisms: ['Mechanisms', 'Explore pharmacology, neurobiology and the limits of each study.'],
+  Sources: ['Explorer sources', 'Check the publications behind the acute mania charts.'],
+  Methods: ['Methods', 'Understand how to interpret the reported outcomes.'],
+}
 
 function App() {
   const [section, setSection] = useState<typeof sections[number]>(sections[0])
@@ -160,14 +169,12 @@ function App() {
       </div>
     </header>
     <main className="page">
-      {section === 'Lab' ? <><h1 className="lab-title">Data &amp; model lab</h1><Lab/></> : <>
+      {section === 'Evidence' ? <Library/> : section === 'Lab' ? <><h1 className="lab-title">Data &amp; model lab</h1><Lab/></> : <>
       <div className="cover">
         <div>
-          <p className="kicker">Bipolar I disorder</p>
-          <h1>{section === 'Mechanisms' ? 'Mechanisms' : 'Acute mania'}</h1>
-          <p className="intro">{section === 'Mechanisms'
-            ? 'Explore pharmacology, neurobiology and the limits of each study.'
-            : 'Explore treatment outcomes within randomized trials.'}</p>
+          <p className="kicker">{section === 'Trial explorer' ? 'Bipolar I disorder' : 'Bipolar disorder'}</p>
+          <h1>{covers[section][0]}</h1>
+          <p className="intro">{covers[section][1]}</p>
         </div>
         <Fibers/>
       </div>
@@ -183,7 +190,7 @@ function App() {
         </section>
         : !studies ? <p role="status">Loading trial records…</p> : <>
           <div hidden={section !== 'Trial explorer'}><Explorer studies={studies}/></div>
-          {section === 'Sources' && <Sources studies={studies}/>}
+          {section === 'Sources' && <Sources studies={studies} browse={() => setSection('Evidence')}/>}
         </>}
       </div>
     </main>
